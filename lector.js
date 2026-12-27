@@ -78,10 +78,18 @@
     ['Niño y niña', /NI[ÑN][OA]|INFANTIL|KIDS|ESCOLAR|BEB[EÉ]/i], ['Accesorios', /ACCESORI|CARE|CUIDADO/i]
   ];
   // Arma los rangos de páginas de cada categoría a partir de los separadores.
-  function categories(titles) {
+  // Si falta el separador, la categoría se deduce: niños por tallas desde 30 o menos; accesorios por códigos 97 y 99.
+  function guess(items) {
+    if (!items.length) return '';
+    if (items.every(a => /^9[79]\d{6}/.test(a.c))) return 'Accesorios';
+    if (items.every(a => { const m = a.t.match(/(\d{2})\s*-\s*\d{2}/); return m && +m[1] <= 30; })) return 'Niño y niña';
+    return '';
+  }
+  function categories(titles, pages = []) {
     const cats = [];
     titles.forEach((t, i) => {
-      const k = t && KINDS.find(k => k[1].test(t));
+      const g = t ? '' : guess((pages[i] || { i: [] }).i);
+      const k = t ? KINDS.find(k => k[1].test(t)) : g && [g];
       const last = cats[cats.length - 1];
       if (k && (!last || last.name !== k[0])) cats.push({ name: k[0], from: i + 1, to: i + 1 });
       else if (last) last.to = i + 1;
@@ -129,7 +137,7 @@
       pg.cleanup();
     }
     pdf.destroy();
-    return { pages, cats: categories(titles), titles };
+    return { pages, cats: categories(titles, pages), titles };
   }
   self.Lector = { read, readPage, categories };
 })();

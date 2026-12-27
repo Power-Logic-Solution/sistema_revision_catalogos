@@ -145,11 +145,12 @@ progress{width:100%;height:14px;accent-color:var(--red)}
 <dialog id="dSend"><div class="in"><h2 id="wT"></h2><p id="wP"></p><textarea id="wX" rows="8" aria-label="Mensaje"></textarea>
   <div class="end"><button type="button" data-x>Cerrar</button><button type="button" id="wC">Copiar</button><button type="button" id="wS" hidden>Compartir Excel</button><a class="btn main" id="wA" target="_blank" rel="noopener">Abrir WhatsApp</a></div></div></dialog>
 
-<dialog id="dIn"><form id="fIn"><h2>Agregar observaciones recibidas</h2><p>Elige los Excel que te enviaron. Puedes marcar varios a la vez.</p><input id="iF" type="file" multiple accept=".xlsx" aria-label="Archivos de Excel recibidos"><p class="alert" id="iE" hidden></p>
+<dialog id="dIn"><form id="fIn"><h2>Agregar observaciones recibidas</h2><p>Elige los Excel que te enviaron. Puedes marcar varios a la vez.</p><input id="iF" type="file" multiple accept=".xlsx" aria-label="Archivos de Excel recibidos">
+  <label style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px"><input id="iR" type="checkbox" style="width:22px;min-height:22px;margin:0;flex:none"><span>Aceptar Excel de otra revisión del catálogo (busca cada artículo por su código)</span></label><p class="alert" id="iE" style="white-space:pre-line" hidden></p>
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js?v=2"></script><script src="nube.js?v=2"></script>
+<script src="lector.js?v=3"></script><script src="nube.js?v=3"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -367,9 +368,16 @@ async function excel(b) {
   catch { toast('No se pudo crear el Excel. Revisa tu conexión e intenta otra vez.'); }
   b.disabled = false;
 }
+// Busca un artículo por código. La página solo sirve para desempatar, porque puede cambiar entre revisiones.
+function locate(code, page, name) {
+  const want = code.split('/').map(s => s.trim().toUpperCase()).filter(Boolean), found = [];
+  if (!want.length) return null;
+  pages.forEach((pg, i) => pg.i.forEach(a => { const n = a.c.toUpperCase().split(' / ').filter(c => want.includes(c)).length; if (n) found.push({ page: i + 1, a, s: n * 100 + (a.p.toUpperCase() === name.trim().toUpperCase() ? 10 : 0) + (i + 1 === page ? 5 : 0) }); }));
+  return found.sort((x, y) => y.s - x.s)[0] || null;
+}
 $('fIn').onsubmit = async e => {
   e.preventDefault(); if (busy) return;
-  const fs = [...$('iF').files], bad = [], done = []; let n = 0;
+  const fs = [...$('iF').files], bad = [], done = []; let n = 0, moved = 0;
   const fail = m => { $('iE').textContent = m; $('iE').hidden = false; };
   if (!fs.length) return fail('Elige al menos un archivo de Excel.');
   busy = true; $('iE').hidden = true;
@@ -382,19 +390,25 @@ $('fIn').onsubmit = async e => {
         rows = XLSX.utils.sheet_to_json(wb.Sheets.Observaciones, { defval: '' }); info = XLSX.utils.sheet_to_json(wb.Sheets.info)[0];
         if (!info || !rows.length) throw 0;
       } catch { bad.push(`${f.name}: no es un Excel de esta página`); continue; }
-      if (info.catalogo !== cat.id) { bad.push(`${f.name}: es de otro catálogo`); continue; }
+      const other = info.catalogo !== cat.id;
+      if (other && !$('iR').checked) { bad.push(`${f.name}: es de otro catálogo o revisión. Si es una revisión de este, marca la casilla de abajo`); continue; }
+      const lost = [];
       for (const r of rows) {
-        const p = +r['Página'], pg = pages[p - 1]; if (!pg) continue;
-        const a = pg.i.find(a => a.c === String(r['Código']).trim()) || {}, id = String(r.Ref).replace(/[^a-z0-9]/gi, '').slice(0, 40) || newId();
+        const was = +r['Página'], code = String(r['Código']).trim(), whole = !code || code === 'Toda la página';
+        const at = whole ? (!other && pages[was - 1] ? { page: was, a: {} } : null) : locate(code, was, String(r.Proyecto || ''));
+        if (!at) { lost.push(whole ? 'página ' + was : code); continue; }
+        const p = at.page, a = at.a; if (p !== was) moved++;
+        const ref = String(r.Ref).replace(/[^a-z0-9]/gi, '').slice(0, 40), id = ref ? (other ? cat.id + ref : ref) : newId();
         const old = notes.find(o => o.id === id), t = String(r.Error).split(',').map(s => s.trim());
         await db.doc('notes/' + id).set({ cid: cat.id, page: p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: Object.keys(DEC).find(k => DEC[k] === r['¿Entra?']) || '', tip: TIP.filter(x => t.includes(x)), text: String(r['Observación']).slice(0, 2000), fix: String(r['Cómo solucionarlo']).slice(0, 1000), who: String(r.Encargada || info.encargada || 'Sin nombre').slice(0, 60), by: null, at: +info.fecha || Date.now(), applied: old ? !!old.applied : false });
         n++;
       }
-      if (cat.cats.some(c => c.id === info.categoria)) await setReview(info.categoria, true, String(info.encargada || '').slice(0, 60));
+      if (lost.length) bad.push(`${f.name}: no se agregaron ${lost.join(', ')} porque no están en este catálogo`);
+      if (!other && cat.cats.some(c => c.id === info.categoria)) await setReview(info.categoria, true, String(info.encargada || '').slice(0, 60));
       done.push(f.name);
     }
-    if (n) toast(`Listo: ${obsN(n)} de ${done.length} Excel`);
-    bad.length ? fail(bad.join('. ') + '.') : $('dIn').close();
+    if (n) toast(`Listo: ${obsN(n)} de ${done.length} Excel${moved ? `. ${moved} cambiaron de página` : ''}`);
+    bad.length ? fail(bad.join('.\n') + '.') : $('dIn').close();
   } catch (x) { fail(err(x)); }
   busy = false;
 };

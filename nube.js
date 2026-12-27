@@ -52,10 +52,11 @@ function give(name, data) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 const giveList = async () => give('catalogos.json', JSON.stringify(list, null, 1));
-function tell(files) {
+function tell(files, cats) {
   const d = document.createElement('dialog');
-  d.innerHTML = '<div class="in"><h2>Falta subirlo a GitHub</h2><p></p><p>En tu repositorio usa Add file, Upload files, arrastra los archivos y pulsa Commit changes. En un par de minutos tus compañeros verán el cambio.</p><div class="end"><button class="main">Entendido</button></div></div>';
-  d.querySelector('p').textContent = 'Se descargaron estos archivos: ' + files.join(', ') + '.';
+  d.innerHTML = '<div class="in"><h2>Falta subirlo a GitHub</h2><p id="tC" style="white-space:pre-line" hidden></p><p id="tF"></p><p>En tu repositorio usa Add file, Upload files, arrastra los archivos y pulsa Commit changes. En un par de minutos tus compañeros verán el cambio.</p><div class="end"><button class="main">Entendido</button></div></div>';
+  if (cats) { const c = d.querySelector('#tC'); c.hidden = false; c.textContent = 'Primero revisa las categorías que reconocí:\n' + cats.map(c => c.name + ': páginas ' + c.from + ' a ' + c.to).join('\n') + '\nSi alguna no es correcta, cámbiala en Ajustes y sube el último catalogos.json.'; }
+  d.querySelector('#tF').textContent = 'Se descargaron estos archivos: ' + files.join(', ') + '.';
   d.querySelector('button').onclick = () => { d.close(); d.remove(); }; document.body.append(d); d.showModal();
 }
 
@@ -86,7 +87,7 @@ function doc(path) {
       parts.forEach((p, i) => { const n = `${id}.${i}.bin`; files.push(n); give(n, p); });
       list = [...list, { id, ...d }]; delete drafts[id]; blobs.clear();
     } else list = list.map(x => x.id === id ? { id, ...d } : x);
-    await giveList(); fire(); tell(files);
+    await giveList(); fire(); tell(files, old ? null : d.cats);
   };
   return {
     async get() { const r = rows(c).find(r => r[0] === id); return snap(id, r && r[1]) },
