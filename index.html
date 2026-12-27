@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Revisión de catálogos</title>
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151313);--ink:light-dark(#191616,#f5f1f0);--soft:light-dark(#f3f0ef,#242020);--line:light-dark(#d9d3d1,#443d3c);--mute:light-dark(#655d5b,#b5aba8);--red:light-dark(#d3001b,#e5142e);--redtx:light-dark(#b80018,#ff8089);--ok:light-dark(#1d6b3a,#86d6a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--ink)}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+label{display:block;font-weight:600;font-size:14px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+.top{background:var(--red);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:12px}
+.top h1{font-size:22px;font-weight:800;line-height:1.1;margin-right:auto}
+.top select{width:auto;max-width:min(340px,100%);background:#fff;color:#191616;border-color:#fff;font-weight:600}
+.top button{background:transparent;border-color:#fff;color:#fff}
+.top :focus-visible{outline-color:#fff}
+.top claude-share,.top claude-people{--claude-color:#fff}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{padding-block:10px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:3px}
+.chips button{flex:none}
+[aria-pressed=true],[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips small{font-weight:500;opacity:.8;font-size:13px}
+#q{flex:1 1 200px;width:auto}#solo{flex:0 1 230px;width:auto}
+.me{background:var(--soft)}.me .wrap{padding-block:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.me label{flex:1 1 180px;max-width:300px}
+.me p{flex:1 1 260px;font-size:15px}
+#pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;padding-block:20px 80px}
+@media(max-width:640px){#pages{grid-template-columns:minmax(0,1fr)}.top h1{flex-basis:100%}}
+figure{margin:0;scroll-margin-top:150px}
+figcaption{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);padding-bottom:4px;align-items:center}
+figcaption button{min-height:44px;font-size:13px;padding:4px 10px}
+.pg{position:relative;background:#fff;border:1px solid var(--line);overflow:hidden}
+.pg img{display:block;width:100%;height:100%}
+.hot{position:absolute;min-height:0;padding:0;border:1.5px dashed rgba(211,0,27,.45);border-radius:4px;background:transparent}
+.hot:hover{border:2px solid #d3001b;background:rgba(211,0,27,.1)}
+.hot.warn{border:2px solid #c77700}
+.hot.has{border:2px solid #d3001b;background:rgba(211,0,27,.12)}
+.hot.hit{box-shadow:0 0 0 4px rgba(211,0,27,.35)}
+.hot b{position:absolute;right:-9px;top:-11px;min-width:22px;height:22px;border-radius:11px;background:#d3001b;color:#fff;font-size:13px;line-height:22px;text-align:center;padding:0 5px}
+dialog{border:0;border-radius:10px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(20,10,10,.6)}
+dialog form,dialog .in{padding:20px;display:grid;gap:14px}
+dialog h2{font-size:24px;font-weight:800;line-height:1.15}
+.data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;background:var(--soft);padding:12px;border-radius:6px;margin:0}
+.data dt{font-size:13px;color:var(--mute)}.data dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.alert{color:var(--redtx);font-weight:600;font-size:15px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:14px;padding:0 0 6px}
+.opt{display:flex;flex-wrap:wrap;gap:6px}
+.opt label{position:relative;font-size:15px}
+.opt input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px}
+.opt input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.old{border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.old .row{margin-top:4px}.old button{min-height:44px;font-size:14px}
+#con{padding-block:24px 80px;display:grid;gap:26px}
+#con h2{font-size:30px;font-weight:800;line-height:1.1}
+.cat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cat strong{font-size:18px}.cat .st{font-size:15px}.cat .done{color:var(--ok);font-weight:600}
+@media(max-width:640px){.cat{grid-template-columns:minmax(0,1fr) auto}.cat .st{grid-row:2;grid-column:1/-1}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:14px;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top;overflow-wrap:anywhere}
+td .no{color:var(--redtx);font-weight:800}td .si{color:var(--ok);font-weight:800}
+td button{min-height:44px;font-size:14px;padding:4px 10px}
+tr.ap{opacity:.6}
+@media(max-width:760px){thead{display:none}tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}td{display:grid;grid-template-columns:7em minmax(0,1fr);border:0;padding:3px 0}td::before{content:attr(data-l);color:var(--mute);font-size:14px}td:empty{display:none}}
+.none{padding:48px 0;max-width:60ch;display:grid;gap:14px;justify-items:start}
+.none h2{font-size:32px;font-weight:800;line-height:1.1}
+progress{width:100%;height:14px;accent-color:var(--red)}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 44px;gap:6px;margin-bottom:6px}
+.rng button{padding:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;z-index:20;max-width:calc(100vw - 32px);width:max-content;font-weight:600;font-size:15px}
+</style></head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Revisión de catálogos</h1>
+  <select id="cat" aria-label="Catálogo" hidden></select>
+  <button id="bEdit" hidden>Ajustes</button>
+  <button id="bNew" hidden>Cargar catálogo</button>
+
+</div></header>
+
+<div id="app" hidden>
+  <section class="me"><div class="wrap">
+    <label>Tu nombre<input id="who" autocomplete="off" placeholder="Quién revisa" maxlength="60"></label>
+    <label>Tu categoría<select id="mine"></select></label>
+    <button class="main" id="bDone">Terminé mi revisión</button>
+    <p id="meMsg"></p>
+  </div></section>
+  <div class="bar"><div class="wrap">
+    <div class="row">
+      <div role="tablist" class="row"><button role="tab" id="tCat" aria-selected="true">Catálogo</button><button role="tab" id="tCon" aria-selected="false">Consolidado</button></div>
+      <input id="q" type="search" placeholder="Buscar código, nombre o página" aria-label="Buscar">
+      <select id="solo" aria-label="Mostrar"><option value="">Todas las páginas</option><option value="obs">Con observaciones</option><option value="warn">Con datos por revisar</option></select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div></div>
+  <main class="wrap"><div id="pages"></div><div id="con" hidden></div></main>
+</div>
+<main class="wrap" id="empty"><div class="none"><h2 id="eT">Abriendo el catálogo…</h2><p id="eP"></p><button class="main" id="bNew2" hidden>Cargar catálogo en PDF</button></div></main>
+
+<dialog id="dNote"><form id="fNote">
+  <h2 id="nT"></h2><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p>
+  <div id="nOld"></div>
+  <fieldset><legend>¿Entra en el catálogo?</legend><div class="opt" id="oDec"></div></fieldset>
+  <fieldset><legend>¿Qué hay que corregir?</legend><div class="opt" id="oTip"></div></fieldset>
+  <label>Observación<textarea id="nX" rows="4" maxlength="2000" placeholder="Por ejemplo: el precio correcto es 379 Bs."></textarea></label>
+  <p class="alert" id="nE" hidden></p>
+  <div class="end"><button type="button" data-x>Cerrar</button><button class="main" id="nS">Guardar observación</button></div>
+</form></dialog>
+
+<dialog id="dUp"><form id="fUp">
+  <h2>Cargar catálogo</h2>
+  <label>Archivo PDF<input id="uF" type="file" accept="application/pdf,.pdf"></label>
+  <label>Nombre<input id="uN" maxlength="80" placeholder="Invierno 27 Rev 1"></label>
+  <p>Los artículos se reconocen solos por su código. Deja esta ventana abierta hasta que termine.</p>
+  <progress id="uB" max="100" value="0" hidden></progress><p id="uM" role="status"></p>
+  <div class="end"><button type="button" data-x id="uX">Cerrar</button><button class="main" id="uS">Cargar</button></div>
+</form></dialog>
+
+<dialog id="dSet"><form id="fSet">
+  <h2>Ajustes del catálogo</h2>
+  <label>Nombre<input id="sN" maxlength="80"></label>
+  <fieldset><legend>Categorías: nombre, página inicial y final</legend><div id="sR"></div><button type="button" id="sA">Agregar categoría</button></fieldset>
+  <p class="alert" id="sE" hidden></p>
+  <div class="end"><button type="button" id="sD" style="margin-right:auto">Eliminar catálogo</button><button type="button" data-x>Cerrar</button><button class="main">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dSend"><div class="in"><h2 id="wT"></h2><p id="wP"></p><textarea id="wX" rows="8" aria-label="Mensaje"></textarea>
+  <div class="end"><button type="button" data-x>Cerrar</button><button type="button" id="wC">Copiar</button><a class="btn main" id="wA" target="_blank" rel="noopener">Abrir WhatsApp</a></div></div></dialog>
+
+<dialog id="dIn"><form id="fIn"><h2>Agregar observaciones recibidas</h2><p>Pega aquí el mensaje completo que te envió la encargada.</p><textarea id="iX" rows="8" aria-label="Mensaje recibido"></textarea><p class="alert" id="iE" hidden></p>
+  <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="lector.js"></script><script src="nube.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
+const DEC = { si: 'Sí entra', no: 'No entra' };
+const TIP = ['Precio', 'Código', 'Color', 'Tallas', 'Nombre', 'Foto', 'Otro'];
+let db, user, assets, downloads, uid = null, owner = false, write = true;
+let cats = [], cat = null, pages = [], notes = [], reviews = [], offs = [], loadNo = 0;
+let filter = '', tab = 'cat', cur = null, busy = false, seen = null, firstLoad = true;
+
+$('oDec').innerHTML = [['', 'Sin decidir'], ['si', 'Sí entra'], ['no', 'No entra']].map(([v, t]) => `<label><input type="radio" name="dec" value="${v}"><span>${t}</span></label>`).join('');
+$('oTip').innerHTML = TIP.map(t => `<label><input type="checkbox" name="tip" value="${t}"><span>${t}</span></label>`).join('');
+
+let tt;
+function toast(s) { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 5000); }
+function when(t) { return new Date(t).toLocaleString('es', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+const catOf = p => cat.cats.find(c => p >= c.from && p <= c.to);
+const all = () => write ? notes : notes.concat(mem.get('obs:' + cat.id, []));
+const obsN = n => n + (n === 1 ? ' observación' : ' observaciones');
+const pageName = n => 'Página ' + n;
+const err = e => e && e.code === 'quota_exceeded' ? 'No queda espacio. Elimina un catálogo anterior.' : 'No se pudo guardar. Revisa tu conexión e intenta otra vez.';
+
+// Datos incompletos o códigos repetidos en modelos distintos.
+function check() {
+  const by = {};
+  pages.forEach((p, i) => p.i.forEach(a => a.c.split(' / ').forEach(c => (by[c] = by[c] || []).push([i + 1, a]))));
+  pages.forEach((p, i) => p.i.forEach(a => {
+    const w = [];
+    if (!a.b || /N\/D/.test(a.b)) w.push('falta el precio');
+    if (/^EUR$/.test(a.t)) w.push('falta la talla');
+    if (!a.p) w.push('falta el nombre');
+    const d = a.c.split(' / ').flatMap(c => by[c]).filter(x => x[1] !== a);
+    if (d.length) w.push('el código también está en la página ' + [...new Set(d.map(x => x[0]))].join(', '));
+    a.w = w.join('; ');
+  }));
+}
+
+/* ---------- Catálogo ---------- */
+function visible() {
+  const q = $('q').value.trim().toLowerCase(), solo = $('solo').value, ns = all();
+  return pages.map((p, i) => i + 1).filter(n => {
+    const p = pages[n - 1], c = catOf(n);
+    if (filter && (!c || c.id !== filter)) return false;
+    if (solo === 'obs' && !ns.some(o => o.page === n)) return false;
+    if (solo === 'warn' && !p.i.some(a => a.w)) return false;
+    return !q || String(n) === q || p.i.some(a => hit(a, q));
+  });
+}
+const hit = (a, q) => (a.p + ' ' + a.c + ' ' + a.k).toLowerCase().includes(q);
+function drawPages() {
+  const v = visible(), q = $('q').value.trim().toLowerCase();
+  $('pages').innerHTML = v.map(n => {
+    const p = pages[n - 1], c = catOf(n);
+    return `<figure id="p${n}" data-n="${n}"><figcaption><span>${pageName(n)}${c ? ', ' + esc(c.name) : ''}</span><button data-page="${n}">Observación de la página</button></figcaption>
+    <div class="pg" style="aspect-ratio:1/${+p.a || 1.45}"><img loading="lazy" alt="${pageName(n)}" src="${esc(p.u)}">${p.i.map((a, j) => {
+      const [x, y, w, h] = a.r.map(Number), X = Math.max(0, x - .012), Y = Math.max(0, y - .008);
+      return `<button class="hot${a.w ? ' warn' : ''}${q && hit(a, q) ? ' hit' : ''}" data-n="${n}" data-i="${j}" style="left:${X * 100}%;top:${Y * 100}%;width:${Math.min(1 - X, w + .024) * 100}%;height:${Math.min(1 - Y, h + .016) * 100}%" aria-label="${esc(a.p + ' ' + a.c)}" title="${esc(a.w ? 'Revisar: ' + a.w : a.p + ' ' + a.c)}"></button>`;
+    }).join('')}</div></figure>`;
+  }).join('') || '<p style="padding:40px 0">No hay páginas con ese filtro.</p>';
+  marks();
+}
+function marks() {
+  const m = {};
+  all().forEach(o => { const k = o.page + '|' + (o.code || ''); m[k] = (m[k] || 0) + 1; });
+  document.querySelectorAll('.hot').forEach(h => {
+    const n = m[h.dataset.n + '|' + pages[h.dataset.n - 1].i[h.dataset.i].c] || 0;
+    h.classList.toggle('has', n > 0);
+    h.innerHTML = n ? `<b>${n}</b>` : '';
+  });
+  document.querySelectorAll('[data-page]').forEach(b => { const n = m[b.dataset.page + '|'] || 0; b.textContent = n ? `Observaciones de la página (${n})` : 'Observación de la página'; });
+}
+function drawChips() {
+  const ns = all(), cnt = id => ns.filter(o => (catOf(o.page) || {}).id === id).length;
+  $('chips').innerHTML = [{ id: '', name: 'Todo' }, ...cat.cats].map(c => `<button data-c="${esc(c.id)}" aria-pressed="${filter === c.id}">${esc(c.name)} <small>${c.id ? cnt(c.id) : ns.length}</small></button>`).join('');
+}
+function drawMe() {
+  const id = mem.get('mine:' + cat.id, '');
+  $('mine').innerHTML = '<option value="">Elige una</option>' + cat.cats.map(c => `<option value="${esc(c.id)}"${c.id === id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  const r = reviews.find(r => r.catId === id && r.done);
+  $('bDone').textContent = !write ? 'Enviar mis observaciones' : r ? 'Reabrir mi revisión' : 'Terminé mi revisión';
+  $('meMsg').textContent = !write ? 'Haz clic en el recuadro de un artículo. Tus observaciones quedan en este equipo: al acabar, pulsa “Enviar mis observaciones”.' :
+    r ? `Revisión terminada por ${r.who} el ${when(r.at)}.` : 'Haz clic en el recuadro de un artículo para dejar tu observación.';
+}
+
+/* ---------- Observación ---------- */
+function openNote(n, a, edit) {
+  cur = { n, code: a ? a.c : '', a: a || null, edit: edit ? edit.id : null };
+  $('nT').textContent = a ? a.p || a.c : pageName(n);
+  $('nD').hidden = !a;
+  if (a) $('nD').innerHTML = [['Código', a.c], ['Color', a.k], ['Tallas', a.t], ['Precio', a.b], ['Página', n], ['Categoría', (catOf(n) || {}).name]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'Sin dato')}</dd></div>`).join('');
+  $('nW').hidden = !(a && a.w); $('nW').textContent = a && a.w ? 'Revisar: ' + a.w + '.' : '';
+  $('oDec').parentElement.hidden = false;
+  $('nE').hidden = true;
+  $('fNote').querySelectorAll('[name=dec]').forEach(r => r.checked = r.value === (edit ? edit.dec || '' : ''));
+  $('fNote').querySelectorAll('[name=tip]').forEach(r => r.checked = !!edit && (edit.tip || []).includes(r.value));
+  $('nX').value = edit ? edit.text || '' : '';
+  $('nS').textContent = edit ? 'Guardar cambios' : 'Guardar observación';
+  drawOld();
+  if (!$('dNote').open) $('dNote').showModal();
+}
+const isMine = o => owner || o.local || (uid && o.by === uid);
+function drawOld() {
+  $('nOld').innerHTML = all().filter(o => o.page === cur.n && (o.code || '') === cur.code && o.id !== cur.edit).map(o => `<div class="old"><strong>${esc(o.who)}</strong> <span style="color:var(--mute)">${when(o.at)}</span><p>${esc(line(o))}</p>${isMine(o) ? `<div class="row"><button type="button" data-ed="${esc(o.id)}">Editar</button><button type="button" data-rm="${esc(o.id)}">Borrar</button></div>` : ''}</div>`).join('');
+}
+const line = o => [DEC[o.dec], (o.tip || []).join(', '), o.text].filter(Boolean).join('. ');
+async function saveNote(o, id) {
+  const { id: _i, local: _l, ...d } = o;
+  if (write) {
+    try { await db.doc('notes/' + id).set(d); return; }
+    catch (e) { if (e.code !== 'invalid_argument' || owner) throw e; write = false; drawMe(); }
+  }
+  const l = mem.get('obs:' + cat.id, []).filter(x => x.id !== id);
+  l.push({ ...d, id, local: true }); mem.set('obs:' + cat.id, l); changed();
+}
+async function dropNote(id) {
+  const l = mem.get('obs:' + cat.id, []);
+  if (l.some(x => x.id === id)) { mem.set('obs:' + cat.id, l.filter(x => x.id !== id)); changed(); }
+  else await db.doc('notes/' + id).delete();
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+$('fNote').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  const f = $('fNote'), dec = f.querySelector('[name=dec]:checked')?.value || '', tip = [...f.querySelectorAll('[name=tip]:checked')].map(x => x.value), text = $('nX').value.trim();
+  const bad = !$('who').value.trim() ? 'Escribe primero tu nombre arriba, en “Tu nombre”.' : !dec && !tip.length && !text ? 'Marca una opción o escribe la observación.' : '';
+  if (bad) { $('nE').textContent = bad; $('nE').hidden = false; return; }
+  const old = cur.edit && all().find(o => o.id === cur.edit), a = cur.a || {};
+  busy = true; $('nS').disabled = true;
+  try {
+    await saveNote({ cid: cat.id, page: cur.n, code: cur.code, name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec, tip, text,
+      who: old ? old.who : $('who').value.trim(), by: old ? old.by || null : uid, at: old ? old.at : Date.now(), applied: old ? !!old.applied : false }, cur.edit || newId());
+    $('dNote').close(); toast('Observación guardada');
+  } catch (x) { $('nE').textContent = err(x); $('nE').hidden = false; }
+  busy = false; $('nS').disabled = false;
+};
+$('nOld').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ed) return openNote(cur.n, cur.a, all().find(o => o.id === b.dataset.ed));
+  if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '¿Borrar? Confirmar'; return; }
+  b.disabled = true;
+  try { await dropNote(b.dataset.rm); toast('Observación borrada'); } catch (x) { toast(err(x)); }
+  if ($('dNote').open) drawOld();
+};
+$('pages').onclick = e => {
+  const h = e.target.closest('.hot'), p = e.target.closest('[data-page]');
+  if (h) openNote(+h.dataset.n, pages[h.dataset.n - 1].i[h.dataset.i]);
+  else if (p) openNote(+p.dataset.page, null);
+};
+
+/* ---------- Consolidado ---------- */
+function sorted() { return all().filter(o => !filter || (catOf(o.page) || {}).id === filter).sort((a, b) => a.page - b.page || a.code.localeCompare(b.code) || a.at - b.at); }
+function drawCon() {
+  const ns = all(), dn = cat.cats.filter(c => reviews.some(r => r.catId === c.id && r.done)).length, s = sorted();
+  $('con').innerHTML = `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Artículos marcados como “No entra”: ${ns.filter(o => o.dec === 'no').length}.</p>
+  ${cat.cats.map(c => { const r = reviews.find(r => r.catId === c.id && r.done), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
+    return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}</span><span>${k} obs.</span></div>`; }).join('')}</section>
+  <section><div class="row" style="margin-bottom:12px"><button class="main" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button><button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>
+  ${s.length ? `<table><thead><tr><th>Pág.</th><th>Artículo</th><th>Código</th><th>Color</th><th>Tallas</th><th>Precio</th><th>Observación</th><th>Quién</th><th></th></tr></thead><tbody>${s.map(o => `<tr class="${o.applied ? 'ap' : ''}">${[['Pág.', o.page], ['Artículo', esc(o.name || 'Toda la página')], ['Código', esc(o.code)], ['Color', esc(o.color)], ['Tallas', esc(o.sizes)], ['Precio', esc(o.price)],
+    ['Observación', `<span>${o.dec ? `<span class="${o.dec === 'no' ? 'no' : 'si'}">${DEC[o.dec] || ''}</span> ` : ''}${esc([(o.tip || []).join(', '), o.text].filter(Boolean).join(': '))}</span>`], ['Quién', esc(o.who)],
+    ['', `<span class="row"><button data-go="${esc(o.id)}">Ver</button>${owner && !o.local ? `<button data-ap="${esc(o.id)}">${o.applied ? 'Corregido ✓' : 'Marcar corregido'}</button>` : ''}</span>`]].map(([l, v]) => `<td data-l="${l}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Todavía no hay observaciones aquí. Aparecerán en cuanto las encargadas las guarden.</p>'}</section>`;
+}
+$('con').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'cX') return excel(b);
+  if (b.id === 'cW') return send('Enviar consolidado', 'Revisa el mensaje antes de enviarlo.', summary(sorted()));
+  if (b.id === 'cI') { $('iX').value = ''; $('iE').hidden = true; return $('dIn').showModal(); }
+  const o = all().find(o => o.id === (b.dataset.go || b.dataset.ap)); if (!o) return;
+  if (b.dataset.ap) { b.disabled = true; try { await db.doc('notes/' + o.id).update({ applied: !o.applied }); } catch (x) { toast(err(x)); b.disabled = false; } return; }
+  $('q').value = ''; $('solo').value = ''; filter = ''; setTab('cat');
+  $('p' + o.page)?.scrollIntoView();
+  openNote(o.page, pages[o.page - 1]?.i.find(a => a.c === o.code) || null);
+};
+function summary(l) {
+  let s = `*${cat.name}*\n${obsN(l.length)}\n`, last;
+  l.forEach(o => { const c = (catOf(o.page) || { name: 'Sin categoría' }).name; if (c !== last) s += `\n*${last = c}*\n`; s += `• Pág. ${o.page} ${[o.name, o.code, o.color, o.price].filter(Boolean).join(', ') || 'toda la página'}: ${line(o)} (${o.who})\n`; });
+  return s;
+}
+function send(t, p, x) {
+  $('wT').textContent = t; $('wP').textContent = p; $('wX').value = x;
+  // Un enlace muy largo falla: en ese caso solo se copia.
+  const u = 'https://wa.me/?text=' + encodeURIComponent(x);
+  $('wA').hidden = u.length > 6000; $('wA').href = u;
+  if (u.length > 6000) $('wP').textContent = 'El mensaje es largo: cópialo y pégalo en WhatsApp.';
+  $('dSend').showModal();
+}
+$('wC').onclick = async () => { try { await navigator.clipboard.writeText($('wX').value); toast('Mensaje copiado'); } catch { $('wX').select(); toast('Usa Ctrl+C para copiar el texto marcado'); } };
+function script(src) { return new Promise((r, j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = j; document.head.append(s); }); }
+async function excel(b) {
+  b.disabled = true;
+  try {
+    if (!downloads) throw 0;
+    if (!self.XLSX) await script('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb = XLSX.utils.book_new(), names = new Set();
+    const add = (n, l) => {
+      const ws = XLSX.utils.json_to_sheet(l.map(o => ({ 'Categoría': (catOf(o.page) || {}).name || '', 'Página': o.page, 'Proyecto': o.name, 'Código': o.code, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, '¿Entra?': DEC[o.dec] || '', 'Corregir': (o.tip || []).join(', '), 'Observación': o.text, 'Encargada': o.who, 'Fecha': when(o.at), 'Corregido': o.applied ? 'Sí' : 'No' })));
+      ws['!cols'] = [14, 8, 18, 26, 16, 26, 11, 11, 18, 60, 18, 14, 10].map(wch => ({ wch }));
+      if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
+      let k = n.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28), i = 2; while (names.has(k)) k = k.slice(0, 26) + i++; names.add(k);
+      XLSX.utils.book_append_sheet(wb, ws, k);
+    };
+    add('Consolidado', sorted());
+    if (!filter) cat.cats.forEach(c => { const l = sorted().filter(o => (catOf(o.page) || {}).id === c.id); if (l.length) add(c.name, l); });
+    const data = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+    await downloads.save({ filename: `Observaciones ${cat.name.replace(/[^\p{L}\p{N} _-]/gu, '')}.xlsx`, data: new Blob([data]) });
+    toast('Excel descargado');
+  } catch (e) { if (e?.code !== 'declined') toast('No se pudo descargar aquí. Usa “Enviar por WhatsApp” para copiar el texto.'); }
+  b.disabled = false;
+}
+$('fIn').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  const fail = m => { $('iE').textContent = m; $('iE').hidden = false; };
+  let d; try { const x = $('iX').value; d = JSON.parse(x.slice(x.indexOf('#DATOS') + 6).trim()); } catch { return fail('No encontré los datos. Pega el mensaje completo, incluida la última parte.'); }
+  if (!d || d.c !== cat.id || !Array.isArray(d.o)) return fail('Ese mensaje es de otro catálogo. Ábrelo primero arriba.');
+  busy = true;
+  try {
+    for (const o of d.o) {
+      const a = pages[o.p - 1]?.i.find(a => a.c === o.c) || {};
+      if (!pages[o.p - 1]) continue;
+      await db.doc('notes/' + String(o.i).replace(/[^a-z0-9]/gi, '').slice(0, 40)).set({ cid: cat.id, page: +o.p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: DEC[o.d] ? o.d : '', tip: (o.t || []).filter(t => TIP.includes(t)), text: String(o.x || '').slice(0, 2000), who: String(d.w || 'Sin nombre').slice(0, 60), by: null, at: +o.a || Date.now(), applied: false });
+    }
+    if (cat.cats.some(c => c.id === d.k)) await setReview(d.k, true, String(d.w).slice(0, 60));
+    $('dIn').close(); toast(`Listo: ${obsN(d.o.length)}`);
+  } catch (x) { fail(err(x)); }
+  busy = false;
+};
+
+/* ---------- Terminar revisión ---------- */
+const setReview = (k, done, who) => db.doc(`reviews/${cat.id}_${k}`).set({ cid: cat.id, catId: k, done, who, by: uid, at: Date.now() });
+$('bDone').onclick = async () => {
+  const k = $('mine').value, who = $('who').value.trim();
+  if (!who) { toast('Escribe tu nombre'); return $('who').focus(); }
+  if (!k) { toast('Elige tu categoría'); return $('mine').focus(); }
+  const c = cat.cats.find(c => c.id === k), l = all().filter(o => (catOf(o.page) || {}).id === k);
+  if (!write) {
+    const o = mem.get('obs:' + cat.id, []);
+    return send('Enviar mis observaciones', 'Envía este mensaje completo a quien consolida.', summary(o) + '\n#DATOS ' + JSON.stringify({ c: cat.id, k, w: who, o: o.map(o => ({ i: o.id, p: o.page, c: o.code, d: o.dec, t: o.tip, x: o.text, a: o.at })) }));
+  }
+  const was = reviews.some(r => r.catId === k && r.done);
+  $('bDone').disabled = true;
+  try {
+    await setReview(k, !was, who);
+    if (was) toast('Revisión reabierta');
+    else send('Revisión terminada', 'Ya aparece como terminada en el consolidado. Si quieres, avisa también por WhatsApp.', `Terminé la revisión de ${c.name} del catálogo ${cat.name}. Dejé ${obsN(l.length)}. ${who}`);
+  } catch (x) { toast(err(x)); }
+  $('bDone').disabled = false;
+};
+$('who').onchange = () => mem.set('who', $('who').value.trim());
+$('mine').onchange = () => { mem.set('mine:' + cat.id, $('mine').value); filter = $('mine').value; drawMe(); redraw(); };
+
+/* ---------- Navegación ---------- */
+function setTab(t) { tab = t; $('tCat').setAttribute('aria-selected', t === 'cat'); $('tCon').setAttribute('aria-selected', t === 'con'); redraw(); }
+function redraw() {
+  $('pages').hidden = tab !== 'cat'; $('con').hidden = tab !== 'con'; $('q').hidden = $('solo').hidden = tab !== 'cat';
+  drawChips(); tab === 'cat' ? drawPages() : drawCon();
+}
+function changed() { if (!cat || !pages.length) return; drawChips(); drawMe(); tab === 'cat' ? marks() : drawCon(); if ($('dNote').open) drawOld(); }
+$('tCat').onclick = () => setTab('cat'); $('tCon').onclick = () => setTab('con');
+$('chips').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.c; redraw(); scrollTo(0, 0); } };
+let qt; $('q').oninput = () => { clearTimeout(qt); qt = setTimeout(drawPages, 250); }; $('solo').onchange = drawPages;
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { if (!busy) b.closest('dialog').close(); });
+
+/* ---------- Cargar y ajustar (solo quien administra) ---------- */
+$('bNew').onclick = $('bNew2').onclick = () => { $('uM').textContent = ''; $('uB').hidden = true; $('dUp').showModal(); };
+$('dUp').oncancel = e => { if (busy) e.preventDefault(); };
+$('uF').onchange = () => { const f = $('uF').files[0]; if (f && !$('uN').value) $('uN').value = f.name.replace(/\.pdf$/i, ''); };
+$('fUp').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  const f = $('uF').files[0], name = $('uN').value.trim();
+  if (!f || !name) { $('uM').textContent = 'Elige el PDF y escribe un nombre.'; return; }
+  if (!assets) { $('uM').textContent = 'Aquí no se pueden guardar las imágenes. Abre la página desde claude.ai con tu cuenta.'; return; }
+  busy = true; $('uS').disabled = $('uX').disabled = true; $('uB').hidden = false; $('uB').value = 0; $('uM').textContent = 'Abriendo el PDF…';
+  const id = newId(), ids = [];
+  try {
+    const r = await Lector.read(await f.arrayBuffer(), async (n, t, blob) => {
+      let a; for (let k = 0; ; k++) try { a = await assets.upload(blob); break; } catch (x) { if (k > 3 || x.code === 'quota_exceeded') throw x; await new Promise(r => setTimeout(r, 1500 * 2 ** k)); }
+      ids.push(a.id); $('uB').value = n / t * 100; $('uM').textContent = `Página ${n} de ${t}`;
+      return '/_blob/' + a.id;
+    });
+    const N = 25; let parts = 0;
+    for (let i = 0; i < r.pages.length; i += N) await db.doc(`catalogs/${id}/parts/${String(parts++).padStart(3, '0')}`).set({ pages: r.pages.slice(i, i + N) });
+    await db.doc('catalogs/' + id).set({ name, at: Date.now(), parts, total: r.pages.length, cats: r.cats.map((c, i) => ({ ...c, id: 'c' + (i + 1) })) });
+    const q = r.pages.reduce((s, p) => s + p.i.length, 0);
+    mem.set('cat', id); $('fUp').reset(); busy = false; $('dUp').close(); pick(id);
+    toast(q ? `Listo: ${r.pages.length} páginas y ${q} artículos` : 'Listo. No encontré códigos en el texto: se puede comentar por página.');
+  } catch (x) {
+    for (const i of ids) try { await assets.delete(i); } catch {}
+    $('uM').textContent = x?.name === 'PasswordException' ? 'El PDF tiene contraseña. Guárdalo sin ella y cárgalo de nuevo.' : 'No se pudo cargar: ' + (x?.message || 'intenta otra vez') + '.';
+  }
+  busy = false; $('uS').disabled = $('uX').disabled = false;
+};
+const rng = c => `<div class="rng" data-id="${esc(c.id)}"><input aria-label="Nombre" value="${esc(c.name)}"><input aria-label="Desde" type="number" min="1" value="${c.from}"><input aria-label="Hasta" type="number" min="1" value="${c.to}"><button type="button" aria-label="Quitar">✕</button></div>`;
+$('bEdit').onclick = () => { $('sN').value = cat.name; $('sR').innerHTML = cat.cats.map(rng).join(''); $('sE').hidden = true; $('sD').textContent = 'Eliminar catálogo'; delete $('sD').dataset.ok; $('dSet').showModal(); };
+$('sA').onclick = () => $('sR').insertAdjacentHTML('beforeend', rng({ id: newId(), name: '', from: 1, to: pages.length }));
+$('sR').onclick = e => { if (e.target.closest('button')) e.target.closest('.rng').remove(); };
+$('fSet').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  const cs = [...$('sR').children].map(r => ({ id: r.dataset.id, name: r.children[0].value.trim(), from: +r.children[1].value, to: +r.children[2].value })).sort((a, b) => a.from - b.from);
+  const over = cs.find((c, i) => i && c.from <= cs[i - 1].to);
+  const m = !$('sN').value.trim() ? 'Escribe el nombre.' : !cs.length ? 'Deja al menos una categoría.' : cs.some(c => !c.name || !(c.from >= 1) || c.to < c.from || c.to > pages.length) ? `Revisa los nombres y las páginas (de 1 a ${pages.length}).` : over ? `“${over.name}” comparte páginas con otra categoría.` : '';
+  if (m) { $('sE').textContent = m; $('sE').hidden = false; return; }
+  busy = true;
+  try { await db.doc('catalogs/' + cat.id).update({ name: $('sN').value.trim(), cats: cs }); $('dSet').close(); toast('Ajustes guardados'); } catch (x) { $('sE').textContent = err(x); $('sE').hidden = false; }
+  busy = false;
+};
+$('sD').onclick = async () => {
+  if (busy) return;
+  if (!$('sD').dataset.ok) { $('sD').dataset.ok = 1; $('sD').textContent = `Se borrará con ${obsN(notes.length)}. Confirmar`; return; }
+  busy = true; $('sD').disabled = true;
+  const c = cat, ns = notes.slice(), rs = reviews.slice(), ps = pages;
+  try {
+    for (const o of ns) await db.doc('notes/' + o.id).delete();
+    for (const r of rs) await db.doc('reviews/' + r.id).delete();
+    if (!c.src) {
+      for (const p of ps) if (assets && p.u.startsWith('/_blob/')) try { await assets.delete(p.u.slice(7)); } catch {}
+      for (let i = 0; i < c.parts; i++) await db.doc(`catalogs/${c.id}/parts/${String(i).padStart(3, '0')}`).delete();
+    }
+    await db.doc('catalogs/' + c.id).delete();
+    $('dSet').close(); toast('Catálogo eliminado');
+  } catch (x) { toast(err(x)); }
+  busy = false; $('sD').disabled = false;
+};
+
+/* ---------- Datos ---------- */
+function blank(t, p, b) { $('app').hidden = true; $('empty').hidden = false; $('eT').textContent = t; $('eP').textContent = p || ''; $('bNew2').hidden = !b; }
+async function pick(id) {
+  const c = cats.find(c => c.id === id); if (!c) return;
+  const no = ++loadNo;
+  offs.forEach(f => f()); offs = []; notes = []; reviews = []; pages = []; seen = null; filter = '';
+  cat = c; mem.set('cat', id); $('cat').value = id;
+  blank('Abriendo ' + c.name + '…');
+  try {
+    let ps = [];
+    if (c.src) { const r = await fetch(c.src); if (!r.ok) throw 0; ps = await r.json(); }
+    else for (let i = 0; i < c.parts; i++) { const s = await db.doc(`catalogs/${id}/parts/${String(i).padStart(3, '0')}`).get(); if (!s.exists) throw 0; ps.push(...s.data().pages); }
+    if (no !== loadNo) return;
+    pages = ps.map(p => ({ ...p, i: p.i.map(a => ({ ...a })) }));
+  } catch { if (no === loadNo) blank('No se pudo abrir el catálogo', 'Revisa tu conexión y vuelve a elegirlo arriba.'); return; }
+  check();
+  $('empty').hidden = true; $('app').hidden = false;
+  filter = mem.get('mine:' + id, ''); if (!cat.cats.some(c => c.id === filter)) filter = '';
+  drawMe(); redraw();
+  const rows = s => s.docs.map(d => ({ ...d.data(), id: d.id })), bad = () => toast('Se perdió la conexión con las observaciones. Vuelve a abrir la página.');
+  offs.push(db.collection('notes').where('cid', '==', id).onSnapshot(s => { notes = rows(s); changed(); }, bad));
+  offs.push(db.collection('reviews').where('cid', '==', id).onSnapshot(s => {
+    reviews = rows(s);
+    const dn = reviews.filter(r => r.done), nm = r => (cat.cats.find(c => c.id === r.catId) || {}).name;
+    if (seen) { const n = dn.find(r => !seen.has(r.id) && r.by !== uid); if (n) toast(`${n.who} terminó la revisión de ${nm(n)}`); }
+    if (!s.metadata.fromCache || seen) seen = new Set(dn.map(r => r.id));
+    document.title = `${dn.length ? `(${dn.length}/${cat.cats.length}) ` : ''}Revisión de catálogos`;
+    changed();
+  }, bad));
+}
+$('cat').onchange = () => pick($('cat').value);
+
+async function start(state) {
+  $('who').value = mem.get('who', '');
+  const late = setTimeout(() => { if (!cats.length) blank('Todavía no se puede abrir', 'Revisa tu conexión. Se abrirá sola cuando responda.'); }, 10000);
+  [db, user] = await Promise.all([self.claude?.use('db'), self.claude?.use('user')]);
+  if (!db) { clearTimeout(late); return blank('Inicia sesión para ver el catálogo', 'Abre este enlace con tu cuenta de Claude.'); }
+  if (user) { [uid, owner] = await Promise.all([user.id(), user.isOwner()]); write = owner || (await user.can('data.write')) !== false; }
+  $('bNew').hidden = !owner;
+  self.claude.use('downloads').then(d => downloads = d);
+  if (owner) self.claude.use('assets').then(a => assets = a);
+  db.collection('catalogs').onSnapshot(s => {
+    clearTimeout(late);
+    cats = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => b.at - a.at);
+    $('cat').innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    $('cat').hidden = !cats.length; $('bEdit').hidden = !owner || !cats.length;
+    if (!cats.length) { if (s.metadata.fromCache) return; cat = null; return blank('Carga tu primer catálogo', owner ? 'Elige el PDF: cada artículo quedará listo para hacer clic y comentar.' : 'Todavía no hay catálogos para revisar.', owner); }
+    const now = cat && cats.find(c => c.id === cat.id);
+    if (!now) { const m = state?.cid || mem.get('cat', ''); pick((cats.find(c => c.id === m) || cats[0]).id).then(() => restore(state)); return; }
+    $('cat').value = now.id;
+    const diff = JSON.stringify([now.cats, now.name]) !== JSON.stringify([cat.cats, cat.name]);
+    cat = now; if (diff && pages.length) { if (filter && !cat.cats.some(c => c.id === filter)) filter = ''; drawMe(); redraw(); }
+  }, () => { clearTimeout(late); blank('No se pudo abrir', 'Vuelve a cargar la página.'); });
+}
+function restore(s) {
+  if (!s || !firstLoad || s.cid !== cat?.id || !pages.length) return; firstLoad = false;
+  $('q').value = s.q || ''; $('solo').value = s.solo || ''; filter = cat.cats.some(c => c.id === s.filter) ? s.filter : ''; setTab(s.tab || 'cat');
+  if (s.note) {
+    openNote(s.note.n, pages[s.note.n - 1]?.i.find(a => a.c === s.note.code) || null);
+    cur.edit = s.note.edit; $('nX').value = s.note.text;
+    $('fNote').querySelectorAll('[name=dec]').forEach(r => r.checked = r.value === s.note.dec);
+    $('fNote').querySelectorAll('[name=tip]').forEach(r => r.checked = s.note.tip.includes(r.value));
+  }
+}
+const hot = self.claude?.hot;
+hot?.snapshot?.(() => ({ cid: cat?.id, q: $('q').value, solo: $('solo').value, filter, tab, note: $('dNote').open && cur ? { n: cur.n, code: cur.code, edit: cur.edit, text: $('nX').value, dec: $('fNote').querySelector('[name=dec]:checked')?.value || '', tip: [...$('fNote').querySelectorAll('[name=tip]:checked')].map(x => x.value) } : null }));
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body></html>
