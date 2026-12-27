@@ -118,8 +118,9 @@ progress{width:100%;height:14px;accent-color:var(--red)}
   <h2 id="nT"></h2><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p>
   <div id="nOld"></div>
   <fieldset><legend>¿Entra en el catálogo?</legend><div class="opt" id="oDec"></div></fieldset>
-  <fieldset><legend>¿Qué hay que corregir?</legend><div class="opt" id="oTip"></div></fieldset>
-  <label>Observación<textarea id="nX" rows="4" maxlength="2000" placeholder="Por ejemplo: el precio correcto es 379 Bs."></textarea></label>
+  <fieldset><legend>¿Dónde está el error?</legend><div class="opt" id="oTip"></div></fieldset>
+  <label>Observación<textarea id="nX" rows="4" maxlength="2000" placeholder="Por ejemplo: el precio está mal."></textarea></label>
+  <label>¿Cómo se soluciona?<textarea id="nF" rows="2" maxlength="1000" placeholder="Por ejemplo: cambiar el precio a 379 Bs."></textarea></label>
   <p class="alert" id="nE" hidden></p>
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main" id="nS">Guardar observación</button></div>
 </form></dialog>
@@ -142,13 +143,13 @@ progress{width:100%;height:14px;accent-color:var(--red)}
 </form></dialog>
 
 <dialog id="dSend"><div class="in"><h2 id="wT"></h2><p id="wP"></p><textarea id="wX" rows="8" aria-label="Mensaje"></textarea>
-  <div class="end"><button type="button" data-x>Cerrar</button><button type="button" id="wC">Copiar</button><a class="btn main" id="wA" target="_blank" rel="noopener">Abrir WhatsApp</a></div></div></dialog>
+  <div class="end"><button type="button" data-x>Cerrar</button><button type="button" id="wC">Copiar</button><button type="button" id="wS" hidden>Compartir Excel</button><a class="btn main" id="wA" target="_blank" rel="noopener">Abrir WhatsApp</a></div></div></dialog>
 
-<dialog id="dIn"><form id="fIn"><h2>Agregar observaciones recibidas</h2><p>Pega aquí el mensaje completo que te envió la encargada.</p><textarea id="iX" rows="8" aria-label="Mensaje recibido"></textarea><p class="alert" id="iE" hidden></p>
+<dialog id="dIn"><form id="fIn"><h2>Agregar observaciones recibidas</h2><p>Elige los Excel que te enviaron. Puedes marcar varios a la vez.</p><input id="iF" type="file" multiple accept=".xlsx" aria-label="Archivos de Excel recibidos"><p class="alert" id="iE" hidden></p>
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js"></script><script src="nube.js"></script>
+<script src="lector.js?v=2"></script><script src="nube.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -230,7 +231,7 @@ function drawMe() {
   $('mine').innerHTML = '<option value="">Elige una</option>' + cat.cats.map(c => `<option value="${esc(c.id)}"${c.id === id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
   const r = reviews.find(r => r.catId === id && r.done);
   $('bDone').textContent = !write ? 'Enviar mis observaciones' : r ? 'Reabrir mi revisión' : 'Terminé mi revisión';
-  $('meMsg').textContent = !write ? 'Haz clic en el recuadro de un artículo. Tus observaciones quedan en este equipo: al acabar, pulsa “Enviar mis observaciones”.' :
+  $('meMsg').textContent = !write ? 'Haz clic en el recuadro de un artículo. Tus observaciones quedan en este equipo: al acabar, pulsa “Enviar mis observaciones” y se creará tu Excel.' :
     r ? `Revisión terminada por ${r.who} el ${when(r.at)}.` : 'Haz clic en el recuadro de un artículo para dejar tu observación.';
 }
 
@@ -245,7 +246,7 @@ function openNote(n, a, edit) {
   $('nE').hidden = true;
   $('fNote').querySelectorAll('[name=dec]').forEach(r => r.checked = r.value === (edit ? edit.dec || '' : ''));
   $('fNote').querySelectorAll('[name=tip]').forEach(r => r.checked = !!edit && (edit.tip || []).includes(r.value));
-  $('nX').value = edit ? edit.text || '' : '';
+  $('nX').value = edit ? edit.text || '' : ''; $('nF').value = edit ? edit.fix || '' : '';
   $('nS').textContent = edit ? 'Guardar cambios' : 'Guardar observación';
   drawOld();
   if (!$('dNote').open) $('dNote').showModal();
@@ -254,7 +255,7 @@ const isMine = o => owner || o.local || (uid && o.by === uid);
 function drawOld() {
   $('nOld').innerHTML = all().filter(o => o.page === cur.n && (o.code || '') === cur.code && o.id !== cur.edit).map(o => `<div class="old"><strong>${esc(o.who)}</strong> <span style="color:var(--mute)">${when(o.at)}</span><p>${esc(line(o))}</p>${isMine(o) ? `<div class="row"><button type="button" data-ed="${esc(o.id)}">Editar</button><button type="button" data-rm="${esc(o.id)}">Borrar</button></div>` : ''}</div>`).join('');
 }
-const line = o => [DEC[o.dec], (o.tip || []).join(', '), o.text].filter(Boolean).join('. ');
+const line = o => [DEC[o.dec], (o.tip || []).join(', '), o.text, o.fix && 'Solución: ' + o.fix].filter(Boolean).join('. ');
 async function saveNote(o, id) {
   const { id: _i, local: _l, ...d } = o;
   if (write) {
@@ -272,13 +273,13 @@ async function dropNote(id) {
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 $('fNote').onsubmit = async e => {
   e.preventDefault(); if (busy) return;
-  const f = $('fNote'), dec = f.querySelector('[name=dec]:checked')?.value || '', tip = [...f.querySelectorAll('[name=tip]:checked')].map(x => x.value), text = $('nX').value.trim();
-  const bad = !$('who').value.trim() ? 'Escribe primero tu nombre arriba, en “Tu nombre”.' : !dec && !tip.length && !text ? 'Marca una opción o escribe la observación.' : '';
+  const f = $('fNote'), dec = f.querySelector('[name=dec]:checked')?.value || '', tip = [...f.querySelectorAll('[name=tip]:checked')].map(x => x.value), text = $('nX').value.trim(), fix = $('nF').value.trim();
+  const bad = !$('who').value.trim() ? 'Escribe primero tu nombre arriba, en “Tu nombre”.' : !dec && !tip.length && !text && !fix ? 'Marca una opción o escribe la observación.' : '';
   if (bad) { $('nE').textContent = bad; $('nE').hidden = false; return; }
   const old = cur.edit && all().find(o => o.id === cur.edit), a = cur.a || {};
   busy = true; $('nS').disabled = true;
   try {
-    await saveNote({ cid: cat.id, page: cur.n, code: cur.code, name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec, tip, text,
+    await saveNote({ cid: cat.id, page: cur.n, code: cur.code, name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec, tip, text, fix,
       who: old ? old.who : $('who').value.trim(), by: old ? old.by || null : uid, at: old ? old.at : Date.now(), applied: old ? !!old.applied : false }, cur.edit || newId());
     $('dNote').close(); toast('Observación guardada');
   } catch (x) { $('nE').textContent = err(x); $('nE').hidden = false; }
@@ -306,15 +307,15 @@ function drawCon() {
   ${cat.cats.map(c => { const r = reviews.find(r => r.catId === c.id && r.done), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
     return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}</span><span>${k} obs.</span></div>`; }).join('')}</section>
   <section><div class="row" style="margin-bottom:12px"><button class="main" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button><button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>
-  ${s.length ? `<table><thead><tr><th>Pág.</th><th>Artículo</th><th>Código</th><th>Color</th><th>Tallas</th><th>Precio</th><th>Observación</th><th>Quién</th><th></th></tr></thead><tbody>${s.map(o => `<tr class="${o.applied ? 'ap' : ''}">${[['Pág.', o.page], ['Artículo', esc(o.name || 'Toda la página')], ['Código', esc(o.code)], ['Color', esc(o.color)], ['Tallas', esc(o.sizes)], ['Precio', esc(o.price)],
-    ['Observación', `<span>${o.dec ? `<span class="${o.dec === 'no' ? 'no' : 'si'}">${DEC[o.dec] || ''}</span> ` : ''}${esc([(o.tip || []).join(', '), o.text].filter(Boolean).join(': '))}</span>`], ['Quién', esc(o.who)],
+  ${s.length ? `<table><thead><tr><th>Pág.</th><th>Artículo</th><th>Código</th><th>Color</th><th>Tallas</th><th>Precio</th><th>Observación</th><th>Cómo solucionarlo</th><th>Quién</th><th></th></tr></thead><tbody>${s.map(o => `<tr class="${o.applied ? 'ap' : ''}">${[['Pág.', o.page], ['Artículo', esc(o.name || 'Toda la página')], ['Código', esc(o.code)], ['Color', esc(o.color)], ['Tallas', esc(o.sizes)], ['Precio', esc(o.price)],
+    ['Observación', `<span>${o.dec ? `<span class="${o.dec === 'no' ? 'no' : 'si'}">${DEC[o.dec] || ''}</span> ` : ''}${esc([(o.tip || []).join(', '), o.text].filter(Boolean).join(': '))}</span>`], ['Solución', esc(o.fix)], ['Quién', esc(o.who)],
     ['', `<span class="row"><button data-go="${esc(o.id)}">Ver</button>${owner && !o.local ? `<button data-ap="${esc(o.id)}">${o.applied ? 'Corregido ✓' : 'Marcar corregido'}</button>` : ''}</span>`]].map(([l, v]) => `<td data-l="${l}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Todavía no hay observaciones aquí. Aparecerán en cuanto las encargadas las guarden.</p>'}</section>`;
 }
 $('con').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'cX') return excel(b);
   if (b.id === 'cW') return send('Enviar consolidado', 'Revisa el mensaje antes de enviarlo.', summary(sorted()));
-  if (b.id === 'cI') { $('iX').value = ''; $('iE').hidden = true; return $('dIn').showModal(); }
+  if (b.id === 'cI') { $('iF').value = ''; $('iE').hidden = true; return $('dIn').showModal(); }
   const o = all().find(o => o.id === (b.dataset.go || b.dataset.ap)); if (!o) return;
   if (b.dataset.ap) { b.disabled = true; try { await db.doc('notes/' + o.id).update({ applied: !o.applied }); } catch (x) { toast(err(x)); b.disabled = false; } return; }
   $('q').value = ''; $('solo').value = ''; filter = ''; setTab('cat');
@@ -326,7 +327,9 @@ function summary(l) {
   l.forEach(o => { const c = (catOf(o.page) || { name: 'Sin categoría' }).name; if (c !== last) s += `\n*${last = c}*\n`; s += `• Pág. ${o.page} ${[o.name, o.code, o.color, o.price].filter(Boolean).join(', ') || 'toda la página'}: ${line(o)} (${o.who})\n`; });
   return s;
 }
-function send(t, p, x) {
+function send(t, p, x, file) {
+  $('wS').hidden = !(file && navigator.canShare?.({ files: [file] }));
+  $('wS').onclick = () => navigator.share({ files: [file], text: x }).catch(() => {});
   $('wT').textContent = t; $('wP').textContent = p; $('wX').value = x;
   // Un enlace muy largo falla: en ese caso solo se copia.
   const u = 'https://wa.me/?text=' + encodeURIComponent(x);
@@ -336,45 +339,65 @@ function send(t, p, x) {
 }
 $('wC').onclick = async () => { try { await navigator.clipboard.writeText($('wX').value); toast('Mensaje copiado'); } catch { $('wX').select(); toast('Usa Ctrl+C para copiar el texto marcado'); } };
 function script(src) { return new Promise((r, j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = j; document.head.append(s); }); }
+const libX = () => self.XLSX ? Promise.resolve() : script('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+const catName = o => (catOf(o.page) || {}).name || '';
+function book(l, info) {
+  const wb = XLSX.utils.book_new(), names = new Set();
+  const add = (n, l) => {
+    const ws = XLSX.utils.json_to_sheet(l.map(o => ({ 'Código': o.code || 'Toda la página', 'Categoría': catName(o), 'Error': (o.tip || []).join(', '), 'Observación': o.text || '', 'Cómo solucionarlo': o.fix || '', '¿Entra?': DEC[o.dec] || '', 'Página': o.page, 'Proyecto': o.name, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, 'Encargada': o.who, 'Fecha': when(o.at), ...(info ? {} : { 'Corregido': o.applied ? 'Sí' : 'No' }), 'Ref': o.id })));
+    ws['!cols'] = [26, 14, 18, 50, 44, 11, 8, 18, 16, 26, 11, 18, 14, 12, 18].map(wch => ({ wch }));
+    if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
+    let k = n.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28), i = 2; while (names.has(k)) k = k.slice(0, 26) + i++; names.add(k);
+    XLSX.utils.book_append_sheet(wb, ws, k);
+  };
+  if (info) {
+    add('Observaciones', l);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([info]), 'info');
+    wb.Workbook = { Sheets: [{ Hidden: 0 }, { Hidden: 1 }] };
+  } else {
+    add('Consolidado', l);
+    if (!filter) cat.cats.forEach(c => { const x = l.filter(o => (catOf(o.page) || {}).id === c.id); if (x.length) add(c.name, x); });
+  }
+  return new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const clean = s => s.replace(/[^\p{L}\p{N} _-]/gu, '').trim();
 async function excel(b) {
   b.disabled = true;
-  try {
-    if (!downloads) throw 0;
-    if (!self.XLSX) await script('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
-    const wb = XLSX.utils.book_new(), names = new Set();
-    const add = (n, l) => {
-      const ws = XLSX.utils.json_to_sheet(l.map(o => ({ 'Categoría': (catOf(o.page) || {}).name || '', 'Página': o.page, 'Proyecto': o.name, 'Código': o.code, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, '¿Entra?': DEC[o.dec] || '', 'Corregir': (o.tip || []).join(', '), 'Observación': o.text, 'Encargada': o.who, 'Fecha': when(o.at), 'Corregido': o.applied ? 'Sí' : 'No' })));
-      ws['!cols'] = [14, 8, 18, 26, 16, 26, 11, 11, 18, 60, 18, 14, 10].map(wch => ({ wch }));
-      if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
-      let k = n.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28), i = 2; while (names.has(k)) k = k.slice(0, 26) + i++; names.add(k);
-      XLSX.utils.book_append_sheet(wb, ws, k);
-    };
-    add('Consolidado', sorted());
-    if (!filter) cat.cats.forEach(c => { const l = sorted().filter(o => (catOf(o.page) || {}).id === c.id); if (l.length) add(c.name, l); });
-    const data = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
-    await downloads.save({ filename: `Observaciones ${cat.name.replace(/[^\p{L}\p{N} _-]/gu, '')}.xlsx`, data: new Blob([data]) });
-    toast('Excel descargado');
-  } catch (e) { if (e?.code !== 'declined') toast('No se pudo descargar aquí. Usa “Enviar por WhatsApp” para copiar el texto.'); }
+  try { await libX(); await downloads.save({ filename: `Consolidado ${clean(cat.name)}.xlsx`, data: book(sorted()) }); toast('Excel descargado'); }
+  catch { toast('No se pudo crear el Excel. Revisa tu conexión e intenta otra vez.'); }
   b.disabled = false;
 }
 $('fIn').onsubmit = async e => {
   e.preventDefault(); if (busy) return;
+  const fs = [...$('iF').files], bad = [], done = []; let n = 0;
   const fail = m => { $('iE').textContent = m; $('iE').hidden = false; };
-  let d; try { const x = $('iX').value; d = JSON.parse(x.slice(x.indexOf('#DATOS') + 6).trim()); } catch { return fail('No encontré los datos. Pega el mensaje completo, incluida la última parte.'); }
-  if (!d || d.c !== cat.id || !Array.isArray(d.o)) return fail('Ese mensaje es de otro catálogo. Ábrelo primero arriba.');
-  busy = true;
+  if (!fs.length) return fail('Elige al menos un archivo de Excel.');
+  busy = true; $('iE').hidden = true;
   try {
-    for (const o of d.o) {
-      const a = pages[o.p - 1]?.i.find(a => a.c === o.c) || {};
-      if (!pages[o.p - 1]) continue;
-      await db.doc('notes/' + String(o.i).replace(/[^a-z0-9]/gi, '').slice(0, 40)).set({ cid: cat.id, page: +o.p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: DEC[o.d] ? o.d : '', tip: (o.t || []).filter(t => TIP.includes(t)), text: String(o.x || '').slice(0, 2000), who: String(d.w || 'Sin nombre').slice(0, 60), by: null, at: +o.a || Date.now(), applied: false });
+    await libX();
+    for (const f of fs) {
+      let rows, info;
+      try {
+        const wb = XLSX.read(await f.arrayBuffer());
+        rows = XLSX.utils.sheet_to_json(wb.Sheets.Observaciones, { defval: '' }); info = XLSX.utils.sheet_to_json(wb.Sheets.info)[0];
+        if (!info || !rows.length) throw 0;
+      } catch { bad.push(`${f.name}: no es un Excel de esta página`); continue; }
+      if (info.catalogo !== cat.id) { bad.push(`${f.name}: es de otro catálogo`); continue; }
+      for (const r of rows) {
+        const p = +r['Página'], pg = pages[p - 1]; if (!pg) continue;
+        const a = pg.i.find(a => a.c === String(r['Código']).trim()) || {}, id = String(r.Ref).replace(/[^a-z0-9]/gi, '').slice(0, 40) || newId();
+        const old = notes.find(o => o.id === id), t = String(r.Error).split(',').map(s => s.trim());
+        await db.doc('notes/' + id).set({ cid: cat.id, page: p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: Object.keys(DEC).find(k => DEC[k] === r['¿Entra?']) || '', tip: TIP.filter(x => t.includes(x)), text: String(r['Observación']).slice(0, 2000), fix: String(r['Cómo solucionarlo']).slice(0, 1000), who: String(r.Encargada || info.encargada || 'Sin nombre').slice(0, 60), by: null, at: +info.fecha || Date.now(), applied: old ? !!old.applied : false });
+        n++;
+      }
+      if (cat.cats.some(c => c.id === info.categoria)) await setReview(info.categoria, true, String(info.encargada || '').slice(0, 60));
+      done.push(f.name);
     }
-    if (cat.cats.some(c => c.id === d.k)) await setReview(d.k, true, String(d.w).slice(0, 60));
-    $('dIn').close(); toast(`Listo: ${obsN(d.o.length)}`);
+    if (n) toast(`Listo: ${obsN(n)} de ${done.length} Excel`);
+    bad.length ? fail(bad.join('. ') + '.') : $('dIn').close();
   } catch (x) { fail(err(x)); }
   busy = false;
 };
-
 /* ---------- Terminar revisión ---------- */
 const setReview = (k, done, who) => db.doc(`reviews/${cat.id}_${k}`).set({ cid: cat.id, catId: k, done, who, by: uid, at: Date.now() });
 $('bDone').onclick = async () => {
@@ -383,10 +406,18 @@ $('bDone').onclick = async () => {
   if (!k) { toast('Elige tu categoría'); return $('mine').focus(); }
   const c = cat.cats.find(c => c.id === k), l = all().filter(o => (catOf(o.page) || {}).id === k);
   if (!write) {
-    const o = mem.get('obs:' + cat.id, []);
-    return send('Enviar mis observaciones', 'Envía este mensaje completo a quien consolida.', summary(o) + '\n#DATOS ' + JSON.stringify({ c: cat.id, k, w: who, o: o.map(o => ({ i: o.id, p: o.page, c: o.code, d: o.dec, t: o.tip, x: o.text, a: o.at })) }));
-  }
-  const was = reviews.some(r => r.catId === k && r.done);
+    const o = mem.get('obs:' + cat.id, []).sort((a, b) => a.page - b.page || a.at - b.at);
+    if (!o.length) return toast('Todavía no guardaste ninguna observación');
+    $('bDone').disabled = true;
+    try {
+      await libX();
+      const name = `Observaciones ${clean(c.name)} - ${clean(who)} - ${clean(cat.name)}.xlsx`;
+      const file = new File([book(o, { catalogo: cat.id, categoria: k, encargada: who, fecha: Date.now() })], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      await downloads.save({ filename: name, data: file });
+      send('Tu Excel está listo', `Se descargó “${name}”. Adjúntalo en WhatsApp o correo y envíalo a quien consolida.`, `Terminé la revisión de ${c.name} del catálogo ${cat.name}: ${obsN(o.length)}. Te adjunto el Excel. ${who}`, file);
+    } catch { toast('No se pudo crear el Excel. Revisa tu conexión e intenta otra vez.'); }
+    $('bDone').disabled = false; return;
+  }  const was = reviews.some(r => r.catId === k && r.done);
   $('bDone').disabled = true;
   try {
     await setReview(k, !was, who);
