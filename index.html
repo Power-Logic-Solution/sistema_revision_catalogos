@@ -75,7 +75,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:14px;paddi
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;font-size:14px;border-bottom:2px solid var(--ink);padding:8px}
 td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top;overflow-wrap:anywhere}
-td .no{color:var(--redtx);font-weight:800}td .si{color:var(--ok);font-weight:800}
+td[data-l="Quién"]{overflow-wrap:break-word}td .no{color:var(--redtx);font-weight:800}td .si{color:var(--ok);font-weight:800}
 td button{min-height:44px;font-size:14px;padding:4px 10px}
 tr.ap{opacity:.6}
 @media(max-width:760px){thead{display:none}tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}td{display:grid;grid-template-columns:7em minmax(0,1fr);border:0;padding:3px 0}td::before{content:attr(data-l);color:var(--mute);font-size:14px}td:empty{display:none}}
@@ -92,12 +92,13 @@ progress{width:100%;height:14px;accent-color:var(--red)}
   <select id="cat" aria-label="Catálogo" hidden></select>
   <button id="bEdit" hidden>Ajustes</button>
   <button id="bNew" hidden>Cargar catálogo</button>
+  <button id="bOut" hidden>Salir</button>
 
 </div></header>
 
 <div id="app" hidden>
   <section class="me"><div class="wrap">
-    <label>Tu nombre<input id="who" autocomplete="off" placeholder="Quién revisa" maxlength="60"></label>
+    <label>Tu usuario<input id="who" readonly></label>
     <label>Tu categoría<select id="mine"></select></label>
     <button class="main" id="bDone">Terminé mi revisión</button>
     <button id="bXl">Descargar mi Excel</button>
@@ -113,6 +114,10 @@ progress{width:100%;height:14px;accent-color:var(--red)}
   </div></div>
   <main class="wrap"><div id="pages"></div><div id="con" hidden></div></main>
 </div>
+<main class="wrap" id="login" hidden><form class="none" id="fLog"><h2>Inicia sesión</h2>
+  <label style="width:min(340px,100%)">Usuario<select id="lU" autocomplete="username"></select></label>
+  <label style="width:min(340px,100%)">Contraseña<input id="lP" type="password" autocomplete="current-password" maxlength="100"></label>
+  <p class="alert" id="lE" role="alert" hidden></p><button class="main" id="lS">Entrar</button></form></main>
 <main class="wrap" id="empty"><div class="none"><h2 id="eT">Abriendo el catálogo…</h2><p id="eP"></p><button class="main" id="bNew2" hidden>Cargar catálogo en PDF</button></div></main>
 
 <dialog id="dNote"><form id="fNote">
@@ -149,21 +154,25 @@ progress{width:100%;height:14px;accent-color:var(--red)}
 <dialog id="dIn"><form id="fIn"><h2>Agregar observaciones recibidas</h2><p>Elige los Excel que te enviaron. Puedes marcar varios a la vez.</p><input id="iF" type="file" multiple accept=".xlsx" aria-label="Archivos de Excel recibidos">
   <label style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px"><input id="iR" type="checkbox" style="width:22px;min-height:22px;margin:0;flex:none"><span>Aceptar Excel de otra revisión del catálogo (busca cada artículo por su código)</span></label><p class="alert" id="iE" style="white-space:pre-line" hidden></p>
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
-<dialog id="dKey"><form id="fKey"><h2>Recibir revisiones</h2><p>Escribe la clave que está en la pestaña “Clave” de tu hoja de Google. Solo se pide una vez en este equipo.</p><label>Clave<input id="kC" type="password" autocomplete="off"></label><p class="alert" id="kE" hidden></p>
-  <div class="end"><button type="button" data-x>Cerrar</button><button class="main" id="kS">Conectar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js?v=3"></script><script src="nube.js?v=3"></script><script src="conexion.js?v=1"></script>
+<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
+// Lo que escribe cada usuario se guarda por separado, aunque compartan el equipo.
+const PROPIO = /^(obs|fin|mine|pend|sent):|^dev$/;
+let ses = null;
+const own = k => ses && PROPIO.test(k) ? `u:${ses.u}:${k}` : k;
+const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(own(k))) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(own(k), JSON.stringify(v)) } catch {} } };
+ses = mem.get('sesion', null);
 const DEC = { si: 'Sí entra', no: 'No entra' };
 const TIP = ['Precio', 'Código', 'Color', 'Tallas', 'Nombre', 'Foto', 'Otro'];
 let db, user, assets, downloads, uid = null, owner = false, write = true;
 let cats = [], cat = null, pages = [], notes = [], reviews = [], offs = [], loadNo = 0;
 const RX = self.RECIBE || ''; let lastRx = 0;
+let byU = '';
 let filter = '', tab = 'cat', cur = null, busy = false, seen = null, firstLoad = true;
 
 $('oDec').innerHTML = [['', 'Sin decidir'], ['si', 'Sí entra'], ['no', 'No entra']].map(([v, t]) => `<label><input type="radio" name="dec" value="${v}"><span>${t}</span></label>`).join('');
@@ -308,22 +317,25 @@ $('pages').onclick = e => {
 };
 
 /* ---------- Consolidado ---------- */
-function sorted() { return all().filter(o => !filter || (catOf(o.page) || {}).id === filter).sort((a, b) => a.page - b.page || a.code.localeCompare(b.code) || a.at - b.at); }
+function sorted() { return all().filter(o => !byU || o.who === byU).filter(o => !filter || (catOf(o.page) || {}).id === filter).sort((a, b) => a.page - b.page || a.code.localeCompare(b.code) || a.at - b.at); }
 function drawCon() {
+  const us = [...new Set(all().map(o => o.who))].sort((a, b) => a.localeCompare(b));
+  if (byU && !us.includes(byU)) byU = '';
   const ns = all(), dn = cat.cats.filter(c => write ? reviews.some(r => r.catId === c.id && r.done) : fin(c.id)).length, s = sorted();
   $('con').innerHTML = `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Artículos marcados como “No entra”: ${ns.filter(o => o.dec === 'no').length}.</p>
   ${cat.cats.map(c => { const r = write ? reviews.find(r => r.catId === c.id && r.done) : fin(c.id), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
     return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}</span><span>${k} obs.</span></div>`; }).join('')}</section>
-  <section><div class="row" style="margin-bottom:12px"><button class="main" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button><button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>${owner && RX ? mem.get('rxk', '') ? '<button id="cU">Actualizar</button>' : '<button class="main" id="cK">Conectar para recibir</button>' : ''}${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>${owner && RX && mem.get('rxk', '') ? `<p style="margin:0 0 12px">Las revisiones llegan solas cuando cada persona termina.${lastRx ? ' Última comprobación: ' + when(lastRx) + '.' : ''}</p>` : ''}
+  <section><div class="row" style="margin-bottom:12px"><button class="main" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button><button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>${owner && RX ? '<button id="cU">Actualizar</button>' : ''}${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>${owner && RX ? `<p style="margin:0 0 12px">Las revisiones llegan solas cuando cada persona termina.${lastRx ? ' Última comprobación: ' + when(lastRx) + '.' : ''}</p>` : ''}
+  ${owner && us.length ? `<label style="max-width:300px;margin:0 0 14px">Ver observaciones de<select id="cF"><option value="">Todos (${ns.length})</option>${us.map(x => `<option value="${esc(x)}"${x === byU ? ' selected' : ''}>${esc(x)} (${ns.filter(o => o.who === x).length})</option>`).join('')}</select></label>` : ''}
   ${s.length ? `<table><thead><tr><th>Pág.</th><th>Artículo</th><th>Código</th><th>Color</th><th>Tallas</th><th>Precio</th><th>Observación</th><th>Cómo solucionarlo</th><th>Quién</th><th></th></tr></thead><tbody>${s.map(o => `<tr class="${o.applied ? 'ap' : ''}">${[['Pág.', o.page], ['Artículo', esc(o.name || 'Toda la página')], ['Código', esc(o.code)], ['Color', esc(o.color)], ['Tallas', esc(o.sizes)], ['Precio', esc(o.price)],
     ['Observación', `<span>${o.dec ? `<span class="${o.dec === 'no' ? 'no' : 'si'}">${DEC[o.dec] || ''}</span> ` : ''}${esc([(o.tip || []).join(', '), o.text].filter(Boolean).join(': '))}</span>`], ['Solución', esc(o.fix)], ['Quién', esc(o.who)],
     ['', `<span class="row"><button data-go="${esc(o.id)}">Ver</button>${owner && !o.local ? `<button data-ap="${esc(o.id)}">${o.applied ? 'Corregido ✓' : 'Marcar corregido'}</button>` : ''}</span>`]].map(([l, v]) => `<td data-l="${l}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Todavía no hay observaciones aquí. Aparecerán en cuanto las encargadas las guarden.</p>'}</section>`;
 }
+$('con').onchange = e => { if (e.target.id === 'cF') { byU = e.target.value; drawCon(); $('cF').focus(); } };
 $('con').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'cX') return write ? excel(b) : mineXl(b);
   if (b.id === 'cW') return send('Enviar consolidado', 'Revisa el mensaje antes de enviarlo.', summary(sorted()));
-  if (b.id === 'cK') { $('kC').value = ''; $('kE').hidden = true; return $('dKey').showModal(); }
   if (b.id === 'cU') { b.disabled = true; await pull(true); b.disabled = false; return; }
   if (b.id === 'cI') { $('iF').value = ''; $('iE').hidden = true; return $('dIn').showModal(); }
   const o = all().find(o => o.id === (b.dataset.go || b.dataset.ap)); if (!o) return;
@@ -375,10 +387,11 @@ async function excel(b, whole) {
   b.disabled = true;
   try {
     await libX();
-    const f = filter; let data;
-    if (whole) filter = '';
-    try { data = book(sorted()); } finally { filter = f; }
-    await downloads.save({ filename: `Consolidado ${clean(cat.name)}.xlsx`, data }); toast('Excel descargado');
+    const f = filter, w = byU; let data;
+    if (whole) filter = byU = '';
+    const n = byU ? ' - ' + clean(byU) : '';
+    try { data = book(sorted()); } finally { filter = f; byU = w; }
+    await downloads.save({ filename: `Consolidado ${clean(cat.name)}${n}.xlsx`, data }); toast('Excel descargado');
   }
   catch { toast('No se pudo crear el Excel. Revisa tu conexión e intenta otra vez.'); }
   b.disabled = false;
@@ -429,7 +442,8 @@ $('fIn').onsubmit = async e => {
 };
 /* ---------- Envío y recepción por la hoja de Google ---------- */
 async function call(d) {
-  const r = await fetch(RX, { method: 'POST', body: JSON.stringify(d), signal: AbortSignal.timeout(45000) }), j = await r.json();
+  const r = await fetch(RX, { method: 'POST', body: JSON.stringify({ ...d, usuario: ses.u, token: ses.t }), signal: AbortSignal.timeout(45000) }), j = await r.json();
+  if (j.e === 'sesion') leave('Tu sesión terminó o cambió tu contraseña. Entra otra vez: lo que escribiste sigue guardado.');
   if (!j.ok) throw { rx: j.e };
   return j;
 }
@@ -442,7 +456,7 @@ function push(id) {
     const c = cats.find(c => c.id === id), stamp = JSON.stringify(mem.get('obs:' + id, []));
     const end = Object.fromEntries((c ? c.cats : []).map(k => [k.id, mem.get(`fin:${id}:${k.id}`, null)]).filter(x => x[1]));
     try {
-      await call({ a: 'enviar', cat: id, dev: devId(), who: mem.get('who', '') || $('who').value.trim(), fin: end, notes: JSON.parse(stamp).map(({ local, cid, by, applied, ...o }) => o) });
+      await call({ a: 'enviar', cat: id, dev: devId(), fin: end, notes: JSON.parse(stamp).map(({ local, cid, by, applied, ...o }) => o) });
       if (stamp === JSON.stringify(mem.get('obs:' + id, []))) mem.set('pend:' + id, false);
       mem.set('sent:' + id, true); return true;
     } catch { return false; }
@@ -460,12 +474,12 @@ async function take(c, r) {
     if (!id || !pages[p - 1] || old && old.dev && old.dev !== dev) continue;
     keep.add(id); if (old && old.mod) continue;
     const code = str(o.code, 200), a = pages[p - 1].i.find(a => a.c === code) || {};
-    const n = { cid: c.id, page: p, code, name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: DEC[o.dec] ? o.dec : '', tip: TIP.filter(t => (Array.isArray(o.tip) ? o.tip : []).includes(t)), text: str(o.text, 2000), fix: str(o.fix, 1000), who: str(o.who || 'Sin nombre', 60), by: null, at: +o.at > 0 && +o.at < 9e12 ? +o.at : r.at, dev };
+    const n = { cid: c.id, page: p, code, name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: DEC[o.dec] ? o.dec : '', tip: TIP.filter(t => (Array.isArray(o.tip) ? o.tip : []).includes(t)), text: str(o.text, 2000), fix: str(o.fix, 1000), who: str(r.who || 'Sin nombre', 60), by: null, at: +o.at > 0 && +o.at < 9e12 ? +o.at : r.at, dev };
     await db.doc('notes/' + id).set({ ...n, applied: !!(old && old.applied && line(old) === line(n)) });
   }
   for (const o of notes.filter(o => o.dev === dev && !o.mod && !keep.has(o.id))) await db.doc('notes/' + o.id).delete();
   const f = mem.get('rxfin:' + c.id, {}); f[dev] = {};
-  c.cats.forEach(k => { const x = d.fin && d.fin[k.id]; if (x) f[dev][k.id] = { who: str(x.who, 60), at: +x.at > 0 && +x.at < 9e12 ? +x.at : r.at }; });
+  c.cats.forEach(k => { const x = d.fin && d.fin[k.id]; if (x) f[dev][k.id] = { who: str(r.who, 60), at: +x.at > 0 && +x.at < 9e12 ? +x.at : r.at }; });
   mem.set('rxfin:' + c.id, f);
   for (const k of c.cats) {
     const l = Object.values(f).map(x => x[k.id]).filter(Boolean), old = reviews.find(x => x.catId === k.id);
@@ -476,29 +490,41 @@ async function take(c, r) {
 }
 let pulling = false;
 async function pull(loud) {
-  const c = cat, key = mem.get('rxk', '');
-  if (!owner || !RX || !key || !c || !pages.length || pulling) return;
+  const c = cat;
+  if (!owner || !RX || !c || !pages.length || pulling) return;
   pulling = true;
   try {
-    const { revisiones: l } = await call({ a: 'leer', clave: key, cat: c.id, desde: mem.get('rx:' + c.id, 0) });
+    const { revisiones: l } = await call({ a: 'leer', cat: c.id, desde: mem.get('rx:' + c.id, 0) });
     if (cat.id === c.id && pages.length) {
       for (const r of l.sort((a, b) => a.at - b.at)) { try { await take(cat, r); } catch (x) { if (x && x.name === 'QuotaExceededError') throw x; } mem.set('rx:' + c.id, r.at); }
       lastRx = Date.now(); if (tab === 'con') drawCon();
       if (loud) toast(l.length ? `Llegaron cambios de ${l.length === 1 ? '1 persona' : l.length + ' personas'}` : 'No hay nada nuevo');
     }
   } catch (x) {
-    if (x && x.rx === 'clave') { mem.set('rxk', ''); if (tab === 'con') drawCon(); toast('La clave ya no es correcta. Conéctate otra vez.'); }
-    else if (loud) toast('No se pudieron traer las revisiones. Revisa tu conexión e intenta otra vez.');
+    if (loud) toast('No se pudieron traer las revisiones. Revisa tu conexión e intenta otra vez.');
   }
   pulling = false;
 }
-$('fKey').onsubmit = async e => {
-  e.preventDefault(); const clave = $('kC').value.trim(), bad = m => { $('kE').textContent = m; $('kE').hidden = false; };
-  if (!clave) return bad('Escribe la clave.');
-  $('kS').disabled = true; $('kE').hidden = true;
-  try { await call({ a: 'leer', clave, cat: cat.id, desde: 9e15 }); mem.set('rxk', clave); $('kC').value = ''; $('dKey').close(); drawCon(); await pull(true); }
-  catch (x) { bad(x && x.rx === 'clave' ? 'Esa clave no es correcta.' : 'No se pudo conectar. Revisa tu conexión e intenta otra vez.'); }
-  $('kS').disabled = false;
+/* ---------- Inicio de sesión ---------- */
+function leave(msg) { localStorage.removeItem('sesion'); if (msg) sessionStorage.setItem('aviso', msg); location.reload(); }
+$('bOut').onclick = () => leave('');
+$('fLog').onsubmit = async e => {
+  e.preventDefault(); const bad = m => { $('lE').textContent = m; $('lE').hidden = false; };
+  const usuario = $('lU').value, pass = $('lP').value;
+  if (!usuario || !pass) return bad(!usuario ? 'Elige tu usuario.' : 'Escribe tu contraseña.');
+  $('lE').hidden = true; $('lS').disabled = true; $('lS').textContent = 'Entrando…';
+  try {
+    const j = await (await fetch(RX, { method: 'POST', body: JSON.stringify({ a: 'entrar', usuario, pass }), signal: AbortSignal.timeout(45000) })).json();
+    if (j.ok) {
+      const old = Object.keys(localStorage).filter(k => PROPIO.test(k));
+      mem.set('sesion', { u: j.usuario, t: j.token, admin: j.admin }); ses = mem.get('sesion', null);
+      // Lo guardado en este equipo antes de que hubiera usuarios pasa a quien entra primero.
+      if (!j.admin) old.forEach(k => { if (localStorage.getItem(own(k)) === null) localStorage.setItem(own(k), localStorage.getItem(k)); localStorage.removeItem(k); if (k.startsWith('fin:') && mem.get(k, null)) mem.set('pend:' + k.split(':')[1], true); });
+      return location.reload();
+    }
+    bad(j.e === 'espera' ? 'Demasiados intentos. Espera 10 minutos y vuelve a probar.' : j.e === 'entrada' ? 'El usuario o la contraseña no son correctos.' : 'No se pudo entrar. Intenta otra vez.');
+  } catch { bad('No se pudo conectar. Revisa tu conexión e intenta otra vez.'); }
+  $('lS').disabled = false; $('lS').textContent = 'Entrar';
 };
 const retry = () => { if (RX && cat && pages.length && !write && mem.get('pend:' + cat.id, false)) push(cat.id).then(changed); };
 setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 60000);
@@ -554,7 +580,6 @@ $('bDone').onclick = async () => {
   } catch (x) { toast(err(x)); }
   $('bDone').disabled = false;
 };
-$('who').onchange = () => mem.set('who', $('who').value.trim());
 $('mine').onchange = () => { mem.set('mine:' + cat.id, $('mine').value); filter = $('mine').value; drawMe(); redraw(); };
 
 /* ---------- Navegación ---------- */
@@ -635,7 +660,7 @@ function blank(t, p, b) { $('app').hidden = true; $('empty').hidden = false; $('
 async function pick(id) {
   const c = cats.find(c => c.id === id); if (!c) return;
   const no = ++loadNo;
-  offs.forEach(f => f()); offs = []; notes = []; reviews = []; pages = []; seen = null; filter = '';
+  offs.forEach(f => f()); offs = []; notes = []; reviews = []; pages = []; seen = null; filter = byU = '';
   cat = c; mem.set('cat', id); $('cat').value = id;
   blank('Abriendo ' + c.name + '…');
   try {
@@ -664,7 +689,13 @@ async function pick(id) {
 $('cat').onchange = () => pick($('cat').value);
 
 async function start(state) {
-  $('who').value = mem.get('who', '');
+  if (!RX || !ses) {
+    $('empty').hidden = true; $('login').hidden = false;
+    $('lU').innerHTML = '<option value="">Elige tu usuario</option>' + (self.USUARIOS || []).map(x => `<option>${esc(x)}</option>`).join('');
+    const m = sessionStorage.getItem('aviso'); if (m) { $('lE').textContent = m; $('lE').hidden = false; sessionStorage.removeItem('aviso'); }
+    return;
+  }
+  $('who').value = ses.u; $('bOut').hidden = false;
   const late = setTimeout(() => { if (!cats.length) blank('Todavía no se puede abrir', 'Revisa tu conexión. Se abrirá sola cuando responda.'); }, 10000);
   [db, user] = await Promise.all([self.claude?.use('db'), self.claude?.use('user')]);
   if (!db) { clearTimeout(late); return blank('Inicia sesión para ver el catálogo', 'Abre este enlace con tu cuenta de Claude.'); }

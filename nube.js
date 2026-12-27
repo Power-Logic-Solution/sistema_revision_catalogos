@@ -22,9 +22,8 @@ async function pack(pages, blobs) {
 }
 let list = [];
 const live = new Map(), blobs = new Map(), subs = [];
-const hash = new URLSearchParams(location.hash.slice(1));
-if (hash.has('admin')) store.set('admin', true);
-const admin = store.get('admin', false);
+// Quién es Admin lo decide la hoja de Google al iniciar sesión.
+const admin = !!(store.get('sesion', null) || {}).admin;
 
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 async function begin() {
@@ -61,7 +60,7 @@ function tell(files, cats) {
 }
 
 // Base de datos: catálogos desde los archivos; observaciones y estados en este navegador.
-const rows = c => c === 'catalogs' ? list.map(({ id, ...d }) => [id, d]) : Object.entries(store.get('db:' + c, {}));
+const rows = c => c === 'catalogs' ? list.map(({ id, ...d }) => [id, d]) : admin ? Object.entries(store.get('db:' + c, {})) : [];
 const snap = (id, d) => ({ id, exists: d !== undefined, data: () => d, metadata: { fromCache: false } });
 const fire = () => subs.forEach(f => f());
 const query = (c, w) => ({
