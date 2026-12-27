@@ -84,11 +84,21 @@ tr.ap{opacity:.6}
 progress{width:100%;height:14px;accent-color:var(--red)}
 .rng{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 44px;gap:6px;margin-bottom:6px}
 .rng button{padding:0}
+.fin{background:#0a7a3c;border-color:#0a7a3c;color:#fff}
+.me.ok{background:#0a5c30;color:#fff}.me.ok .fin{background:transparent;border-color:#fff}.me.ok #bXl{background:#fff;color:#191616;border-color:#fff}
+.me #meT{flex:1 0 100%;font-size:20px;font-weight:800}
+#login{display:grid;justify-items:center}#login[hidden]{display:none}#login form{width:min(380px,100%);justify-items:stretch}
+#home{padding-block:32px 80px;display:grid;gap:36px;max-width:920px}#home[hidden]{display:none}
+#home h2{font-size:30px;font-weight:800;line-height:1.1}#home h3{font-size:20px;font-weight:800;margin:0 0 12px}
+#home .pick button{min-height:52px;padding-inline:20px;font-size:17px}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;background:var(--soft)}.card+.card{margin-top:14px}
+.card strong{font-size:20px;font-weight:800}.card .done{color:var(--ok);font-weight:600}.card .cat:first-of-type{border-top:0}.card .cat strong{font-size:16px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;z-index:20;max-width:calc(100vw - 32px);width:max-content;font-weight:600;font-size:15px}
 </style></head>
 <body>
 <header class="top"><div class="wrap">
   <h1>Revisión de catálogos</h1>
+  <button id="bHome" hidden>Volver al inicio</button>
   <select id="cat" aria-label="Catálogo" hidden></select>
   <button id="bEdit" hidden>Ajustes</button>
   <button id="bNew" hidden>Cargar catálogo</button>
@@ -97,10 +107,9 @@ progress{width:100%;height:14px;accent-color:var(--red)}
 </div></header>
 
 <div id="app" hidden>
-  <section class="me"><div class="wrap">
-    <label>Tu usuario<input id="who" readonly></label>
-    <label>Tu categoría<select id="mine"></select></label>
-    <button class="main" id="bDone">Terminé mi revisión</button>
+  <section class="me" id="me"><div class="wrap">
+    <p id="meT"></p><input id="who" type="hidden"><select id="mine" hidden></select>
+    <button class="fin" id="bDone">Terminé mi revisión</button>
     <button id="bXl">Descargar mi Excel</button>
     <p id="meMsg"></p>
   </div></section>
@@ -114,6 +123,7 @@ progress{width:100%;height:14px;accent-color:var(--red)}
   </div></div>
   <main class="wrap"><div id="pages"></div><div id="con" hidden></div></main>
 </div>
+<main class="wrap" id="home" hidden></main>
 <main class="wrap" id="login" hidden><form class="none" id="fLog"><h2>Inicia sesión</h2>
   <label style="width:min(340px,100%)">Usuario<select id="lU" autocomplete="username"></select></label>
   <label style="width:min(340px,100%)">Contraseña<input id="lP" type="password" autocomplete="current-password" maxlength="100"></label>
@@ -245,7 +255,10 @@ function drawMe() {
   const id = mem.get('mine:' + cat.id, '');
   $('mine').innerHTML = '<option value="">Elige una</option>' + cat.cats.map(c => `<option value="${esc(c.id)}"${c.id === id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
   const r = write ? reviews.find(r => r.catId === id && r.done) : fin(id);
-  $('bDone').textContent = r ? 'Reabrir mi revisión' : 'Terminé mi revisión';
+  $('bDone').textContent = r ? 'Reabrir mi revisión' : 'Terminé mi revisión'; $('bDone').hidden = write;
+  $('me').classList.toggle('ok', !write && !!r);
+  $('meT').textContent = write ? cat.name : `${r ? '✓ Terminada: ' : 'Estás revisando: '}${(cat.cats.find(c => c.id === id) || {}).name || ''}, ${cat.name}`;
+  $('tCon').textContent = write ? 'Consolidado' : 'Mis observaciones';
   $('bXl').textContent = write ? 'Descargar consolidado' : 'Descargar mi Excel';
   $('meMsg').textContent = !write && RX ? (r ? (mem.get('pend:' + cat.id, false) ? 'Todavía no se envió. Deja esta página abierta: se intentará otra vez sola.' : `Revisión terminada y enviada el ${when(r.at)}. Si cambias algo, se envía solo.`) : 'Haz clic en el recuadro de un artículo para dejar tu observación. Al acabar, pulsa “Terminé mi revisión” y se envía sola.') :
     !write ? (r ? `Revisión terminada el ${when(r.at)}. Descarga tu Excel y envíalo a quien consolida.` : 'Haz clic en el recuadro de un artículo. Tus observaciones quedan en este equipo y puedes descargar tu Excel en cualquier momento.') :
@@ -322,14 +335,14 @@ function drawCon() {
   const us = [...new Set(all().map(o => o.who))].sort((a, b) => a.localeCompare(b));
   if (byU && !us.includes(byU)) byU = '';
   const ns = all(), dn = cat.cats.filter(c => write ? reviews.some(r => r.catId === c.id && r.done) : fin(c.id)).length, s = sorted();
-  $('con').innerHTML = `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Artículos marcados como “No entra”: ${ns.filter(o => o.dec === 'no').length}.</p>
+  $('con').innerHTML = `${write ? `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Artículos marcados como “No entra”: ${ns.filter(o => o.dec === 'no').length}.</p>
   ${cat.cats.map(c => { const r = write ? reviews.find(r => r.catId === c.id && r.done) : fin(c.id), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
-    return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}</span><span>${k} obs.</span></div>`; }).join('')}</section>
-  <section><div class="row" style="margin-bottom:12px"><button class="main" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button><button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>${owner && RX ? '<button id="cU">Actualizar</button>' : ''}${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>${owner && RX ? `<p style="margin:0 0 12px">Las revisiones llegan solas cuando cada persona termina.${lastRx ? ' Última comprobación: ' + when(lastRx) + '.' : ''}</p>` : ''}
+    return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}</span><span>${k} obs.</span></div>`; }).join('')}</section>` : `<section><h2>Mis observaciones</h2><p style="margin:8px 0 0">${obsN(s.length)} en ${esc((cat.cats.find(c => c.id === filter) || { name: 'todo el catálogo' }).name)}.</p></section>`}
+  <section><div class="row" style="margin-bottom:12px"><button class="main" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button>${write ? `<button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>` : ''}${owner && RX ? '<button id="cU">Actualizar</button>' : ''}${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>${owner && RX ? `<p style="margin:0 0 12px">Las revisiones llegan solas cuando cada persona termina.${lastRx ? ' Última comprobación: ' + when(lastRx) + '.' : ''}</p>` : ''}
   ${owner && us.length ? `<label style="max-width:300px;margin:0 0 14px">Ver observaciones de<select id="cF"><option value="">Todos (${ns.length})</option>${us.map(x => `<option value="${esc(x)}"${x === byU ? ' selected' : ''}>${esc(x)} (${ns.filter(o => o.who === x).length})</option>`).join('')}</select></label>` : ''}
   ${s.length ? `<table><thead><tr><th>Pág.</th><th>Artículo</th><th>Código</th><th>Color</th><th>Tallas</th><th>Precio</th><th>Observación</th><th>Cómo solucionarlo</th><th>Quién</th><th></th></tr></thead><tbody>${s.map(o => `<tr class="${o.applied ? 'ap' : ''}">${[['Pág.', o.page], ['Artículo', esc(o.name || 'Toda la página')], ['Código', esc(o.code)], ['Color', esc(o.color)], ['Tallas', esc(o.sizes)], ['Precio', esc(o.price)],
     ['Observación', `<span>${o.dec ? `<span class="${o.dec === 'no' ? 'no' : 'si'}">${DEC[o.dec] || ''}</span> ` : ''}${esc([(o.tip || []).join(', '), o.text].filter(Boolean).join(': '))}</span>`], ['Solución', esc(o.fix)], ['Quién', esc(o.who)],
-    ['', `<span class="row"><button data-go="${esc(o.id)}">Ver</button>${owner && !o.local ? `<button data-ap="${esc(o.id)}">${o.applied ? 'Corregido ✓' : 'Marcar corregido'}</button>` : ''}</span>`]].map(([l, v]) => `<td data-l="${l}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Todavía no hay observaciones aquí. Aparecerán en cuanto las encargadas las guarden.</p>'}</section>`;
+    ['', `<span class="row"><button data-go="${esc(o.id)}">Ver</button>${owner && !o.local ? `<button data-ap="${esc(o.id)}">${o.applied ? 'Corregido ✓' : 'Marcar corregido'}</button>` : ''}</span>`]].map(([l, v]) => `<td data-l="${l}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Todavía no hay observaciones aquí.</p>'}</section>`;
 }
 $('con').onchange = e => { if (e.target.id === 'cF') { byU = e.target.value; drawCon(); $('cF').focus(); } };
 $('con').onclick = async e => {
@@ -492,18 +505,18 @@ let pulling = false;
 async function pull(loud) {
   const c = cat;
   if (!owner || !RX || !c || !pages.length || pulling) return;
-  pulling = true;
+  let ok = false; pulling = true;
   try {
     const { revisiones: l } = await call({ a: 'leer', cat: c.id, desde: mem.get('rx:' + c.id, 0) });
     if (cat.id === c.id && pages.length) {
       for (const r of l.sort((a, b) => a.at - b.at)) { try { await take(cat, r); } catch (x) { if (x && x.name === 'QuotaExceededError') throw x; } mem.set('rx:' + c.id, r.at); }
-      lastRx = Date.now(); if (tab === 'con') drawCon();
+      ok = true; lastRx = Date.now(); if (tab === 'con') drawCon();
       if (loud) toast(l.length ? `Llegaron cambios de ${l.length === 1 ? '1 persona' : l.length + ' personas'}` : 'No hay nada nuevo');
     }
   } catch (x) {
     if (loud) toast('No se pudieron traer las revisiones. Revisa tu conexión e intenta otra vez.');
   }
-  pulling = false;
+  pulling = false; return ok;
 }
 /* ---------- Inicio de sesión ---------- */
 function leave(msg) { localStorage.removeItem('sesion'); if (msg) sessionStorage.setItem('aviso', msg); location.reload(); }
@@ -526,7 +539,7 @@ $('fLog').onsubmit = async e => {
   } catch { bad('No se pudo conectar. Revisa tu conexión e intenta otra vez.'); }
   $('lS').disabled = false; $('lS').textContent = 'Entrar';
 };
-const retry = () => { if (RX && cat && pages.length && !write && mem.get('pend:' + cat.id, false)) push(cat.id).then(changed); };
+const retry = () => { if (RX && ses && !write) cats.forEach(c => { if (mem.get('pend:' + c.id, false)) push(c.id).then(() => { cat ? changed() : showHome(); }); }); };
 setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 60000);
 setInterval(retry, 30000); addEventListener('online', retry);
 /* ---------- Terminar revisión ---------- */
@@ -554,9 +567,17 @@ async function mineXl(b) {
 }
 $('bXl').onclick = () => {
   if (!write) return mineXl($('bXl'));
-  if (!notes.length) return toast('Todavía no hay observaciones');
-  excel($('bXl'), true);
+  return allXl();
 };
+async function allXl() {
+  const id = cat.id; $('bXl').disabled = true; toast('Juntando las observaciones…');
+  while (pulling) await new Promise(r => setTimeout(r, 100));
+  const ok = await pull(); $('bXl').disabled = false;
+  if (!cat || cat.id !== id) return;
+  if (!notes.length) return toast(ok ? 'Todavía no hay observaciones' : 'No se pudieron traer las revisiones. Revisa tu conexión e intenta otra vez.');
+  await excel($('bXl'), true);
+  if (!ok) toast('Excel descargado, pero no hubo conexión: puede faltar lo último que enviaron.');
+}
 $('bDone').onclick = async () => {
   const m = who2(); if (!m) return;
   const { k, who, c } = m, l = all().filter(o => (catOf(o.page) || {}).id === k);
@@ -655,13 +676,68 @@ $('sD').onclick = async () => {
   busy = false; $('sD').disabled = false;
 };
 
+/* ---------- Inicio ---------- */
+const same = s => String(s).trim().toLowerCase();
+const head = () => { $('bHome').hidden = !cat; $('bEdit').hidden = !owner || !cat; $('cat').hidden = true; };
+let homeNo = 0;
+function showHome() {
+  offs.forEach(f => f()); offs = []; loadNo++; cat = null; notes = []; reviews = []; pages = []; seen = null; filter = byU = ''; tab = 'cat';
+  $('app').hidden = $('empty').hidden = true; $('home').hidden = false; document.title = 'Revisión de catálogos'; head();
+  owner ? homeAdmin() : homePlanner();
+}
+function homePlanner() {
+  const names = [...new Map(cats.flatMap(c => c.cats).map(c => [same(c.name), c.name])).values()], mine = names.find(n => same(n) === same(mem.get('mine:_', '')));
+  $('home').innerHTML = `<h2>Hola, ${esc(ses.u)}</h2>
+  <section><h3>1. ¿Qué categoría revisas?</h3><div class="row pick">${names.map(n => `<button data-mc="${esc(n)}" aria-pressed="${n === mine}">${esc(n)}</button>`).join('')}</div></section>
+  ${mine ? `<section><h3>2. ¿Qué catálogo vas a revisar?</h3>${cats.map(c => {
+    const k = c.cats.find(k => same(k.name) === same(mine));
+    if (!k) return `<div class="card"><strong>${esc(c.name)}</strong><span>No tiene páginas de ${esc(mine)}.</span></div>`;
+    const f = mem.get(`fin:${c.id}:${k.id}`, null), n = mem.get('obs:' + c.id, []).filter(o => o.page >= k.from && o.page <= k.to).length;
+    return `<div class="card"><strong>${esc(c.name)}</strong><span>${esc(k.name)}: páginas ${+k.from} a ${+k.to}. ${n ? obsN(n) + '.' : ''}</span>
+    <span class="${f ? 'done' : ''}">${f ? '✓ Terminada el ' + when(f.at) + (mem.get('pend:' + c.id, false) ? '. Falta enviarla: se intentará otra vez sola.' : '') : n ? 'En revisión' : 'Sin empezar'}</span>
+    <div class="row"><button class="${f ? '' : 'main'}" data-op="${esc(c.id)}" data-k="${esc(k.id)}">${f ? 'Ver mi revisión' : n ? 'Seguir revisando' : 'Empezar a revisar'}</button></div></div>`;
+  }).join('')}</section>` : ''}`;
+}
+async function homeAdmin() {
+  const no = ++homeNo, info = {};
+  const draw = () => {
+    $('home').innerHTML = `<h2>Hola, Admin</h2><section><h3>Catálogos y avance</h3>${cats.map(c => {
+      const i = info[c.id];
+      return `<div class="card"><strong>${esc(c.name)}</strong><span>${!i ? 'Consultando el avance…' : i.bad ? 'No se pudo consultar el avance. Revisa tu conexión.' : `${Object.keys(i.fin).length} de ${c.cats.length} categorías terminadas. ${obsN(i.n)} de los planners.`}</span>
+      ${i && !i.bad ? `<div>${c.cats.map(k => `<div class="cat"><strong>${esc(k.name)}</strong><span class="st ${i.fin[k.id] ? 'done' : ''}">${i.fin[k.id] ? '✓ Terminada por ' + esc([...i.fin[k.id]].join(', ')) : 'Falta terminar'}</span><span></span></div>`).join('')}</div>` : ''}
+      <div class="row"><button class="main" data-xl="${esc(c.id)}">Descargar consolidado</button><button data-con="${esc(c.id)}">Ver observaciones</button><button data-op="${esc(c.id)}">Abrir catálogo</button></div></div>`;
+    }).join('')}</section>`;
+  };
+  draw();
+  await Promise.all(cats.map(async c => {
+    try {
+      const { revisiones: l } = await call({ a: 'leer', cat: c.id, desde: 0 }), i = { fin: {}, n: 0 };
+      l.forEach(r => { let d; try { d = JSON.parse(r.datos); } catch { return; } i.n += Array.isArray(d.notes) ? d.notes.length : 0; c.cats.forEach(k => { if (d.fin && d.fin[k.id]) (i.fin[k.id] = i.fin[k.id] || new Set()).add(r.who); }); });
+      info[c.id] = i;
+    } catch { info[c.id] = { bad: true }; }
+    if (no === homeNo && !cat) draw();
+  }));
+}
+$('home').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.mc) { mem.set('mine:_', d.mc); homePlanner(); return [...$('home').querySelectorAll('[data-mc]')].find(x => x.dataset.mc === d.mc)?.focus(); }
+  const id = d.op || d.con || d.xl; if (!id) return;
+  if (!owner) mem.set('mine:' + id, d.k);
+  await pick(id); if (!cat || cat.id !== id || !pages.length) return;
+  scrollTo(0, 0);
+  if (owner) { filter = ''; setTab(d.op ? 'cat' : 'con'); }
+  if (d.xl) { await new Promise(r => setTimeout(r, 50)); await allXl(); }
+};
+$('bHome').onclick = () => { if (!busy) { showHome(); scrollTo(0, 0); } };
+
 /* ---------- Datos ---------- */
-function blank(t, p, b) { $('app').hidden = true; $('empty').hidden = false; $('eT').textContent = t; $('eP').textContent = p || ''; $('bNew2').hidden = !b; }
+function blank(t, p, b) { $('app').hidden = $('home').hidden = true; $('empty').hidden = false; $('eT').textContent = t; $('eP').textContent = p || ''; $('bNew2').hidden = !b; }
 async function pick(id) {
   const c = cats.find(c => c.id === id); if (!c) return;
   const no = ++loadNo;
   offs.forEach(f => f()); offs = []; notes = []; reviews = []; pages = []; seen = null; filter = byU = '';
   cat = c; mem.set('cat', id); $('cat').value = id;
+  tab = 'cat'; $('tCat').setAttribute('aria-selected', true); $('tCon').setAttribute('aria-selected', false); head();
   blank('Abriendo ' + c.name + '…');
   try {
     let ps = [];
@@ -669,7 +745,7 @@ async function pick(id) {
     else for (let i = 0; i < c.parts; i++) { const s = await db.doc(`catalogs/${id}/parts/${String(i).padStart(3, '0')}`).get(); if (!s.exists) throw 0; ps.push(...s.data().pages); }
     if (no !== loadNo) return;
     pages = ps.map(p => ({ ...p, i: p.i.map(a => ({ ...a })) }));
-  } catch { if (no === loadNo) blank('No se pudo abrir el catálogo', 'Revisa tu conexión y vuelve a elegirlo arriba.'); return; }
+  } catch { if (no === loadNo) blank('No se pudo abrir el catálogo', 'Revisa tu conexión, vuelve al inicio y ábrelo otra vez.'); return; }
   check();
   $('empty').hidden = true; $('app').hidden = false;
   filter = mem.get('mine:' + id, ''); if (!cat.cats.some(c => c.id === filter)) filter = '';
@@ -707,10 +783,10 @@ async function start(state) {
     clearTimeout(late);
     cats = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => b.at - a.at);
     $('cat').innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-    $('cat').hidden = !cats.length; $('bEdit').hidden = !owner || !cats.length;
-    if (!cats.length) { if (s.metadata.fromCache) return; cat = null; return blank('Carga tu primer catálogo', owner ? 'Elige el PDF: cada artículo quedará listo para hacer clic y comentar.' : 'Todavía no hay catálogos para revisar.', owner); }
+    head();
+    if (!cats.length) { if (s.metadata.fromCache) return; cat = null; head(); return blank('Carga tu primer catálogo', owner ? 'Elige el PDF: cada artículo quedará listo para hacer clic y comentar.' : 'Todavía no hay catálogos para revisar.', owner); }
     const now = cat && cats.find(c => c.id === cat.id);
-    if (!now) { const m = state?.cid || mem.get('cat', ''); pick((cats.find(c => c.id === m) || cats[0]).id).then(() => restore(state)); return; }
+    if (!now) { showHome(); retry(); return; }
     $('cat').value = now.id;
     const diff = JSON.stringify([now.cats, now.name]) !== JSON.stringify([cat.cats, cat.name]);
     cat = now; if (diff && pages.length) { if (filter && !cat.cats.some(c => c.id === filter)) filter = ''; drawMe(); redraw(); }
