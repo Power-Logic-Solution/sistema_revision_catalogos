@@ -260,7 +260,7 @@ function drawMe() {
   $('meT').textContent = write ? cat.name : `${r ? '✓ Terminada: ' : 'Estás revisando: '}${(cat.cats.find(c => c.id === id) || {}).name || ''}, ${cat.name}`;
   $('tCon').textContent = write ? 'Consolidado' : 'Mis observaciones';
   $('bXl').textContent = write ? 'Descargar consolidado' : 'Descargar mi Excel';
-  $('meMsg').textContent = !write && RX ? (r ? (mem.get('pend:' + cat.id, false) ? 'Todavía no se envió. Deja esta página abierta: se intentará otra vez sola.' : `Revisión terminada y enviada el ${when(r.at)}. Si cambias algo, se envía solo.`) : 'Haz clic en el recuadro de un artículo para dejar tu observación. Al acabar, pulsa “Terminé mi revisión” y se envía sola.') :
+  $('meMsg').textContent = !write && RX ? (r ? (mem.get('pend:' + cat.id, false) ? sending ? 'Guardada. Se está enviando sola: puedes seguir trabajando.' : 'Todavía no se envió. Deja esta página abierta: se intentará otra vez sola.' : `Revisión terminada y enviada el ${when(r.at)}. Si cambias algo, se envía solo.`) : 'Haz clic en el recuadro de un artículo para dejar tu observación. Al acabar, pulsa “Terminé mi revisión” y se envía sola.') :
     !write ? (r ? `Revisión terminada el ${when(r.at)}. Descarga tu Excel y envíalo a quien consolida.` : 'Haz clic en el recuadro de un artículo. Tus observaciones quedan en este equipo y puedes descargar tu Excel en cualquier momento.') :
     r ? `Revisión terminada por ${r.who} el ${when(r.at)}.` : 'Haz clic en el recuadro de un artículo para dejar tu observación.';
 }
@@ -454,25 +454,27 @@ $('fIn').onsubmit = async e => {
   busy = false;
 };
 /* ---------- Envío y recepción por la hoja de Google ---------- */
+let mine2 = false; // cambiando la contraseña propia: el pase viejo puede fallar un momento
 async function call(d) {
-  const r = await fetch(RX, { method: 'POST', body: JSON.stringify({ ...d, usuario: ses.u, token: ses.t }), signal: AbortSignal.timeout(45000) }), j = await r.json();
-  if (j.e === 'sesion') leave('Tu sesión terminó o cambió tu contraseña. Entra otra vez: lo que escribiste sigue guardado.');
+  const t = ses.t, r = await fetch(RX, { method: 'POST', body: JSON.stringify({ ...d, usuario: ses.u, token: ses.t }), signal: AbortSignal.timeout(45000) }), j = await r.json();
+  if (j.e === 'sesion' && t === ses.t && (!mine2 || d.a === 'cambiar')) leave('Tu sesión terminó o cambió tu contraseña. Entra otra vez: lo que escribiste sigue guardado.');
   if (!j.ok) throw { rx: j.e };
   return j;
 }
 const devId = () => { let d = mem.get('dev', ''); if (!d) { d = 'd' + newId() + Math.random().toString(36).slice(2, 10); mem.set('dev', d); } return d; };
 // Los envíos van de uno en uno para que nunca llegue último uno viejo.
-let line1 = Promise.resolve(), lt;
+let line1 = Promise.resolve(), lt, sending = 0;
+addEventListener('beforeunload', e => { if (sending) e.preventDefault(); });
 function push(id) {
-  mem.set('pend:' + id, true);
+  mem.set('pend:' + id, true); sending++;
   return line1 = line1.then(async () => {
     const c = cats.find(c => c.id === id), stamp = JSON.stringify(mem.get('obs:' + id, []));
-    const end = Object.fromEntries((c ? c.cats : []).map(k => [k.id, mem.get(`fin:${id}:${k.id}`, null)]).filter(x => x[1]));
+    const ends = () => Object.fromEntries((c ? c.cats : []).map(k => [k.id, mem.get(`fin:${id}:${k.id}`, null)]).filter(x => x[1])), end = ends();
     try {
       await call({ a: 'enviar', cat: id, dev: devId(), fin: end, notes: JSON.parse(stamp).map(({ local, cid, by, applied, ...o }) => o) });
-      if (stamp === JSON.stringify(mem.get('obs:' + id, []))) mem.set('pend:' + id, false);
+      if (stamp === JSON.stringify(mem.get('obs:' + id, [])) && JSON.stringify(end) === JSON.stringify(ends())) mem.set('pend:' + id, false);
       mem.set('sent:' + id, true); return true;
-    } catch { return false; }
+    } catch { return false; } finally { sending--; }
   });
 }
 // Después de terminar, cada cambio se vuelve a enviar solo.
@@ -501,13 +503,14 @@ async function take(c, r) {
       await db.doc(`reviews/${c.id}_${k.id}`).set({ cid: c.id, catId: k.id, done: !!l.length, who: who || old.who, by: 'web', at: at || Date.now() });
   }
 }
-let pulling = false;
+let pulling = false; const fresh = {};
 async function pull(loud) {
   const c = cat;
   if (!owner || !RX || !c || !pages.length || pulling) return;
   let ok = false; pulling = true;
   try {
-    const { revisiones: l } = await call({ a: 'leer', cat: c.id, desde: mem.get('rx:' + c.id, 0) });
+    const since = mem.get('rx:' + c.id, 0), f = fresh[c.id]; delete fresh[c.id];
+    const l = f && !loud && Date.now() - f.t < 30000 ? f.l.filter(r => r.at > since) : (await call({ a: 'leer', cat: c.id, desde: since })).revisiones;
     if (cat.id === c.id && pages.length) {
       for (const r of l.sort((a, b) => a.at - b.at)) { try { await take(cat, r); } catch (x) { if (x && x.name === 'QuotaExceededError') throw x; } mem.set('rx:' + c.id, r.at); }
       ok = true; lastRx = Date.now(); if (tab === 'con') drawCon();
@@ -519,8 +522,8 @@ async function pull(loud) {
   pulling = false; return ok;
 }
 /* ---------- Inicio de sesión ---------- */
-function leave(msg) { localStorage.removeItem('sesion'); if (msg) sessionStorage.setItem('aviso', msg); location.reload(); }
-$('bOut').onclick = () => leave('');
+function leave(msg) { sending = 0; localStorage.removeItem('sesion'); if (msg) sessionStorage.setItem('aviso', msg); location.reload(); }
+$('bOut').onclick = async () => { if (sending) { $('bOut').disabled = true; toast('Terminando de enviar…'); await line1; } leave(''); };
 $('fLog').onsubmit = async e => {
   e.preventDefault(); const bad = m => { $('lE').textContent = m; $('lE').hidden = false; };
   const usuario = $('lU').value, pass = $('lP').value;
@@ -585,8 +588,8 @@ $('bDone').onclick = async () => {
     const was = fin(k);
     mem.set(`fin:${cat.id}:${k}`, was ? null : { who, at: Date.now() });
     if (RX) {
-      $('bDone').disabled = true; $('bDone').textContent = 'Enviando…';
-      const ok = await push(cat.id); $('bDone').disabled = false; changed();
+      const sent = push(cat.id); changed(); toast(was ? 'Revisión reabierta' : 'Revisión terminada. Se está enviando…');
+      const ok = await sent; cat ? changed() : showHome();
       return toast(!ok ? 'No se pudo enviar todavía. Deja la página abierta: se intentará otra vez.' : was ? 'Revisión reabierta' : 'Revisión terminada y enviada');
     }
     drawMe(); if (tab !== 'cat') drawCon();
@@ -694,30 +697,49 @@ function homePlanner() {
     if (!k) return `<div class="card"><strong>${esc(c.name)}</strong><span>No tiene páginas de ${esc(mine)}.</span></div>`;
     const f = mem.get(`fin:${c.id}:${k.id}`, null), n = mem.get('obs:' + c.id, []).filter(o => o.page >= k.from && o.page <= k.to).length;
     return `<div class="card"><strong>${esc(c.name)}</strong><span>${esc(k.name)}: páginas ${+k.from} a ${+k.to}. ${n ? obsN(n) + '.' : ''}</span>
-    <span class="${f ? 'done' : ''}">${f ? '✓ Terminada el ' + when(f.at) + (mem.get('pend:' + c.id, false) ? '. Falta enviarla: se intentará otra vez sola.' : '') : n ? 'En revisión' : 'Sin empezar'}</span>
+    <span class="${f ? 'done' : ''}">${f ? '✓ Terminada el ' + when(f.at) + (mem.get('pend:' + c.id, false) ? (sending ? '. Se está enviando…' : '. Falta enviarla: se intentará otra vez sola.') : '') : n ? 'En revisión' : 'Sin empezar'}</span>
     <div class="row"><button class="${f ? '' : 'main'}" data-op="${esc(c.id)}" data-k="${esc(k.id)}">${f ? 'Ver mi revisión' : n ? 'Seguir revisando' : 'Empezar a revisar'}</button></div></div>`;
   }).join('')}</section>` : ''}`;
 }
 async function homeAdmin() {
-  const no = ++homeNo, info = {};
+  const no = ++homeNo, info = Object.fromEntries(cats.map(c => [c.id, mem.get('av:' + c.id, null)]).filter(x => x[1]).map(([id, i]) => [id, { ...i, old: 'Actualizando el avance…' }]));
   const draw = () => {
-    $('home').innerHTML = `<h2>Hola, Admin</h2><section><h3>Catálogos y avance</h3>${cats.map(c => {
+    $('hA').innerHTML = `<h2>Hola, Admin</h2><section><h3>Catálogos y avance</h3>${cats.map(c => {
       const i = info[c.id];
-      return `<div class="card"><strong>${esc(c.name)}</strong><span>${!i ? 'Consultando el avance…' : i.bad ? 'No se pudo consultar el avance. Revisa tu conexión.' : `${Object.keys(i.fin).length} de ${c.cats.length} categorías terminadas. ${obsN(i.n)} de los planners.`}</span>
-      ${i && !i.bad ? `<div>${c.cats.map(k => `<div class="cat"><strong>${esc(k.name)}</strong><span class="st ${i.fin[k.id] ? 'done' : ''}">${i.fin[k.id] ? '✓ Terminada por ' + esc([...i.fin[k.id]].join(', ')) : 'Falta terminar'}</span><span></span></div>`).join('')}</div>` : ''}
+      return `<div class="card"><strong>${esc(c.name)}</strong><span>${!i ? 'Consultando el avance…' : i.bad ? 'No se pudo consultar el avance. Revisa tu conexión.' : `${Object.keys(i.fin).length} de ${c.cats.length} categorías terminadas. ${obsN(i.n)} de los planners.`}</span>${i && i.old ? `<span>${i.old}</span>` : ''}
+      ${i && !i.bad ? `<div>${c.cats.map(k => `<div class="cat"><strong>${esc(k.name)}</strong><span class="st ${i.fin[k.id] ? 'done' : ''}">${i.fin[k.id] ? '✓ Terminada por ' + esc(i.fin[k.id].join(', ')) : 'Falta terminar'}</span><span></span></div>`).join('')}</div>` : ''}
       <div class="row"><button class="main" data-xl="${esc(c.id)}">Descargar consolidado</button><button data-con="${esc(c.id)}">Ver observaciones</button><button data-op="${esc(c.id)}">Abrir catálogo</button></div></div>`;
     }).join('')}</section>`;
   };
+  $('home').innerHTML = `<div id="hA" style="display:grid;gap:36px"></div>
+  <section><h3>Cambiar contraseñas</h3><form class="card" id="fPw" autocomplete="off">
+    <label>Usuario<select id="pU"><option value="">Elige un usuario</option>${(self.USUARIOS || []).map(x => `<option value="${esc(x)}">${esc(x)}${same(x) === same(ses.u) ? ' (la tuya)' : ''}</option>`).join('')}</select></label>
+    <label>Contraseña nueva<input id="pN" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <span id="pM" role="status">Mínimo 4 letras o números. Para Admin, mínimo 6.</span>
+    <div class="row"><button class="main" id="pS">Guardar contraseña</button></div></form></section>`;
   draw();
   await Promise.all(cats.map(async c => {
     try {
-      const { revisiones: l } = await call({ a: 'leer', cat: c.id, desde: 0 }), i = { fin: {}, n: 0 };
-      l.forEach(r => { let d; try { d = JSON.parse(r.datos); } catch { return; } i.n += Array.isArray(d.notes) ? d.notes.length : 0; c.cats.forEach(k => { if (d.fin && d.fin[k.id]) (i.fin[k.id] = i.fin[k.id] || new Set()).add(r.who); }); });
-      info[c.id] = i;
-    } catch { info[c.id] = { bad: true }; }
+      const { revisiones: l } = await call({ a: 'leer', cat: c.id, desde: 0 }), i = { fin: {}, n: 0 }; fresh[c.id] = { l, t: Date.now() };
+      l.forEach(r => { let d; try { d = JSON.parse(r.datos); } catch { return; } i.n += Array.isArray(d.notes) ? d.notes.length : 0; c.cats.forEach(k => { if (d.fin && d.fin[k.id] && !(i.fin[k.id] = i.fin[k.id] || []).includes(r.who)) i.fin[k.id].push(r.who); }); });
+      info[c.id] = i; mem.set('av:' + c.id, i);
+    } catch { info[c.id] = info[c.id] ? { ...info[c.id], old: 'Sin conexión: este es el último avance guardado.' } : { bad: true }; }
     if (no === homeNo && !cat) draw();
   }));
 }
+$('home').onsubmit = async e => {
+  e.preventDefault(); if (e.target.id !== 'fPw') return;
+  const f = e.target, m = f.querySelector('#pM'), b = f.querySelector('#pS'), i = f.querySelector('#pN'), de = f.querySelector('#pU').value, nueva = i.value.trim();
+  if (!de) return m.textContent = 'Elige un usuario.';
+  const yo = same(de) === same(ses.u), min = yo ? 6 : 4;
+  if (nueva.length < min) return m.textContent = `La contraseña debe tener al menos ${min} letras o números.`;
+  if (/^[=+\-@']/.test(nueva)) return m.textContent = 'La contraseña debe empezar con una letra o un número.';
+  b.disabled = true; m.textContent = 'Guardando…';
+  mine2 = yo;
+  try { const j = await call({ a: 'cambiar', de, nueva }); if (yo) { mem.set('sesion', { ...ses, t: j.token }); ses = mem.get('sesion', null); } i.value = ''; m.textContent = yo ? 'Listo: tu contraseña cambió. Aquí sigues dentro; en otros equipos tendrás que entrar otra vez.' : `Listo: ${de} ya tiene contraseña nueva. Avísale, porque tendrá que entrar otra vez.`; }
+  catch { m.textContent = 'No se pudo cambiar. Revisa tu conexión e intenta otra vez.'; }
+  mine2 = false; b.disabled = false;
+};
 $('home').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.mc) { mem.set('mine:_', d.mc); homePlanner(); return [...$('home').querySelectorAll('[data-mc]')].find(x => x.dataset.mc === d.mc)?.focus(); }
@@ -766,7 +788,7 @@ $('cat').onchange = () => pick($('cat').value);
 
 async function start(state) {
   if (!RX || !ses) {
-    $('empty').hidden = true; $('login').hidden = false;
+    $('empty').hidden = true; $('login').hidden = false; if (RX) fetch(RX).catch(() => {});
     $('lU').innerHTML = '<option value="">Elige tu usuario</option>' + (self.USUARIOS || []).map(x => `<option>${esc(x)}</option>`).join('');
     const m = sessionStorage.getItem('aviso'); if (m) { $('lE').textContent = m; $('lE').hidden = false; sessionStorage.removeItem('aviso'); }
     return;
