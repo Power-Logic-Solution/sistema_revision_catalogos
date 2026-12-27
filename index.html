@@ -100,6 +100,7 @@ progress{width:100%;height:14px;accent-color:var(--red)}
     <label>Tu nombre<input id="who" autocomplete="off" placeholder="Quién revisa" maxlength="60"></label>
     <label>Tu categoría<select id="mine"></select></label>
     <button class="main" id="bDone">Terminé mi revisión</button>
+    <button id="bXl">Descargar mi Excel</button>
     <p id="meMsg"></p>
   </div></section>
   <div class="bar"><div class="wrap">
@@ -170,6 +171,7 @@ function toast(s) { $('toast').textContent = s; $('toast').hidden = false; clear
 function when(t) { return new Date(t).toLocaleString('es', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 const catOf = p => cat.cats.find(c => p >= c.from && p <= c.to);
 const all = () => write ? notes : notes.concat(mem.get('obs:' + cat.id, []));
+const fin = k => k ? mem.get(`fin:${cat.id}:${k}`, null) : null;
 const obsN = n => n + (n === 1 ? ' observación' : ' observaciones');
 const pageName = n => 'Página ' + n;
 const err = e => e && e.code === 'quota_exceeded' ? 'No queda espacio. Elimina un catálogo anterior.' : 'No se pudo guardar. Revisa tu conexión e intenta otra vez.';
@@ -230,9 +232,10 @@ function drawChips() {
 function drawMe() {
   const id = mem.get('mine:' + cat.id, '');
   $('mine').innerHTML = '<option value="">Elige una</option>' + cat.cats.map(c => `<option value="${esc(c.id)}"${c.id === id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
-  const r = reviews.find(r => r.catId === id && r.done);
-  $('bDone').textContent = !write ? 'Enviar mis observaciones' : r ? 'Reabrir mi revisión' : 'Terminé mi revisión';
-  $('meMsg').textContent = !write ? 'Haz clic en el recuadro de un artículo. Tus observaciones quedan en este equipo: al acabar, pulsa “Enviar mis observaciones” y se creará tu Excel.' :
+  const r = write ? reviews.find(r => r.catId === id && r.done) : fin(id);
+  $('bDone').textContent = r ? 'Reabrir mi revisión' : 'Terminé mi revisión';
+  $('bXl').textContent = write ? 'Descargar consolidado' : 'Descargar mi Excel';
+  $('meMsg').textContent = !write ? (r ? `Revisión terminada el ${when(r.at)}. Descarga tu Excel y envíalo a quien consolida.` : 'Haz clic en el recuadro de un artículo. Tus observaciones quedan en este equipo y puedes descargar tu Excel en cualquier momento.') :
     r ? `Revisión terminada por ${r.who} el ${when(r.at)}.` : 'Haz clic en el recuadro de un artículo para dejar tu observación.';
 }
 
@@ -303,9 +306,9 @@ $('pages').onclick = e => {
 /* ---------- Consolidado ---------- */
 function sorted() { return all().filter(o => !filter || (catOf(o.page) || {}).id === filter).sort((a, b) => a.page - b.page || a.code.localeCompare(b.code) || a.at - b.at); }
 function drawCon() {
-  const ns = all(), dn = cat.cats.filter(c => reviews.some(r => r.catId === c.id && r.done)).length, s = sorted();
+  const ns = all(), dn = cat.cats.filter(c => write ? reviews.some(r => r.catId === c.id && r.done) : fin(c.id)).length, s = sorted();
   $('con').innerHTML = `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Artículos marcados como “No entra”: ${ns.filter(o => o.dec === 'no').length}.</p>
-  ${cat.cats.map(c => { const r = reviews.find(r => r.catId === c.id && r.done), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
+  ${cat.cats.map(c => { const r = write ? reviews.find(r => r.catId === c.id && r.done) : fin(c.id), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
     return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}</span><span>${k} obs.</span></div>`; }).join('')}</section>
   <section><div class="row" style="margin-bottom:12px"><button class="main" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button><button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>
   ${s.length ? `<table><thead><tr><th>Pág.</th><th>Artículo</th><th>Código</th><th>Color</th><th>Tallas</th><th>Precio</th><th>Observación</th><th>Cómo solucionarlo</th><th>Quién</th><th></th></tr></thead><tbody>${s.map(o => `<tr class="${o.applied ? 'ap' : ''}">${[['Pág.', o.page], ['Artículo', esc(o.name || 'Toda la página')], ['Código', esc(o.code)], ['Color', esc(o.color)], ['Tallas', esc(o.sizes)], ['Precio', esc(o.price)],
@@ -314,7 +317,7 @@ function drawCon() {
 }
 $('con').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'cX') return excel(b);
+  if (b.id === 'cX') return write ? excel(b) : mineXl(b);
   if (b.id === 'cW') return send('Enviar consolidado', 'Revisa el mensaje antes de enviarlo.', summary(sorted()));
   if (b.id === 'cI') { $('iF').value = ''; $('iE').hidden = true; return $('dIn').showModal(); }
   const o = all().find(o => o.id === (b.dataset.go || b.dataset.ap)); if (!o) return;
@@ -362,9 +365,15 @@ function book(l, info) {
   return new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 const clean = s => s.replace(/[^\p{L}\p{N} _-]/gu, '').trim();
-async function excel(b) {
+async function excel(b, whole) {
   b.disabled = true;
-  try { await libX(); await downloads.save({ filename: `Consolidado ${clean(cat.name)}.xlsx`, data: book(sorted()) }); toast('Excel descargado'); }
+  try {
+    await libX();
+    const f = filter; let data;
+    if (whole) filter = '';
+    try { data = book(sorted()); } finally { filter = f; }
+    await downloads.save({ filename: `Consolidado ${clean(cat.name)}.xlsx`, data }); toast('Excel descargado');
+  }
   catch { toast('No se pudo crear el Excel. Revisa tu conexión e intenta otra vez.'); }
   b.disabled = false;
 }
@@ -388,7 +397,7 @@ $('fIn').onsubmit = async e => {
       try {
         const wb = XLSX.read(await f.arrayBuffer());
         rows = XLSX.utils.sheet_to_json(wb.Sheets.Observaciones, { defval: '' }); info = XLSX.utils.sheet_to_json(wb.Sheets.info)[0];
-        if (!info || !rows.length) throw 0;
+        if (!info || !info.catalogo) throw 0;
       } catch { bad.push(`${f.name}: no es un Excel de esta página`); continue; }
       const other = info.catalogo !== cat.id;
       if (other && !$('iR').checked) { bad.push(`${f.name}: es de otro catálogo o revisión. Si es una revisión de este, marca la casilla de abajo`); continue; }
@@ -404,34 +413,51 @@ $('fIn').onsubmit = async e => {
         n++;
       }
       if (lost.length) bad.push(`${f.name}: no se agregaron ${lost.join(', ')} porque no están en este catálogo`);
-      if (!other && cat.cats.some(c => c.id === info.categoria)) await setReview(info.categoria, true, String(info.encargada || '').slice(0, 60));
+      if (!other && info.terminada !== 'No' && cat.cats.some(c => c.id === info.categoria)) await setReview(info.categoria, true, String(info.encargada || '').slice(0, 60));
       done.push(f.name);
     }
-    if (n) toast(`Listo: ${obsN(n)} de ${done.length} Excel${moved ? `. ${moved} cambiaron de página` : ''}`);
+    if (done.length) toast(`Listo: ${obsN(n)} de ${done.length} Excel${moved ? `. ${moved} cambiaron de página` : ''}`);
     bad.length ? fail(bad.join('.\n') + '.') : $('dIn').close();
   } catch (x) { fail(err(x)); }
   busy = false;
 };
 /* ---------- Terminar revisión ---------- */
 const setReview = (k, done, who) => db.doc(`reviews/${cat.id}_${k}`).set({ cid: cat.id, catId: k, done, who, by: uid, at: Date.now() });
-$('bDone').onclick = async () => {
+function who2() {
   const k = $('mine').value, who = $('who').value.trim();
-  if (!who) { toast('Escribe tu nombre'); return $('who').focus(); }
-  if (!k) { toast('Elige tu categoría'); return $('mine').focus(); }
-  const c = cat.cats.find(c => c.id === k), l = all().filter(o => (catOf(o.page) || {}).id === k);
+  if (!who) { toast('Escribe tu nombre'); $('who').focus(); return null; }
+  if (!k) { toast('Elige tu categoría'); $('mine').focus(); return null; }
+  return { k, who, c: cat.cats.find(c => c.id === k) };
+}
+async function mineXl(b) {
+  const m = who2(); if (!m) return;
+  const { k, who, c } = m, end = fin(k), o = mem.get('obs:' + cat.id, []).sort((a, b) => a.page - b.page || a.at - b.at);
+  if (!o.length && !end) return toast('Todavía no guardaste ninguna observación');
+  b.disabled = true;
+  try {
+    await libX();
+    const name = `Observaciones ${clean(c.name)} - ${clean(who)} - ${clean(cat.name)}.xlsx`;
+    const file = new File([book(o, { catalogo: cat.id, categoria: k, encargada: who, fecha: Date.now(), terminada: end ? 'Sí' : 'No' })], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    await downloads.save({ filename: name, data: file });
+    send('Tu Excel está listo', `Se descargó “${name}”. ${end ? 'Adjúntalo en WhatsApp o correo y envíalo a quien consolida.' : 'Todavía no marcaste tu revisión como terminada: puedes seguir y descargarlo otra vez.'}`, `${end ? 'Terminé la revisión' : 'Avance de la revisión'} de ${c.name} del catálogo ${cat.name}: ${obsN(o.length)}. Te adjunto el Excel. ${who}`, file);
+  } catch { toast('No se pudo crear el Excel. Revisa tu conexión e intenta otra vez.'); }
+  b.disabled = false;
+}
+$('bXl').onclick = () => {
+  if (!write) return mineXl($('bXl'));
+  if (!notes.length) return toast('Todavía no hay observaciones');
+  excel($('bXl'), true);
+};
+$('bDone').onclick = async () => {
+  const m = who2(); if (!m) return;
+  const { k, who, c } = m, l = all().filter(o => (catOf(o.page) || {}).id === k);
   if (!write) {
-    const o = mem.get('obs:' + cat.id, []).sort((a, b) => a.page - b.page || a.at - b.at);
-    if (!o.length) return toast('Todavía no guardaste ninguna observación');
-    $('bDone').disabled = true;
-    try {
-      await libX();
-      const name = `Observaciones ${clean(c.name)} - ${clean(who)} - ${clean(cat.name)}.xlsx`;
-      const file = new File([book(o, { catalogo: cat.id, categoria: k, encargada: who, fecha: Date.now() })], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      await downloads.save({ filename: name, data: file });
-      send('Tu Excel está listo', `Se descargó “${name}”. Adjúntalo en WhatsApp o correo y envíalo a quien consolida.`, `Terminé la revisión de ${c.name} del catálogo ${cat.name}: ${obsN(o.length)}. Te adjunto el Excel. ${who}`, file);
-    } catch { toast('No se pudo crear el Excel. Revisa tu conexión e intenta otra vez.'); }
-    $('bDone').disabled = false; return;
-  }  const was = reviews.some(r => r.catId === k && r.done);
+    const was = fin(k);
+    mem.set(`fin:${cat.id}:${k}`, was ? null : { who, at: Date.now() });
+    drawMe(); if (tab !== 'cat') drawCon();
+    return toast(was ? 'Revisión reabierta' : 'Revisión terminada. Ya puedes descargar tu Excel');
+  }
+  const was = reviews.some(r => r.catId === k && r.done);
   $('bDone').disabled = true;
   try {
     await setReview(k, !was, who);
