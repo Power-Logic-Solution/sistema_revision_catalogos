@@ -39,10 +39,24 @@
     return ans;
   }
 
+  // El recorte lleva la foto y, al lado, los datos del artículo tal como salen en el catálogo.
   function find(px, w, h, items) {
-    const a = cut(px, w, h, items, 14); if (a.every(f => f.ok)) return a;
+    return shots(px, w, h, items).map((f, i) => {
+      const [x, y, c, d] = items[i].r.map(Number), m = .02, n = m * w / h;
+      const x0 = Math.max(0, Math.min(f.x, x - m)), y0 = Math.max(0, Math.min(f.y, y - n)), x1 = Math.min(1, Math.max(f.x + f.w, x + c + m)), y1 = Math.min(1, Math.max(f.y + f.h, y + d + n));
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, ok: f.ok };
+    });
+  }
+  function shots(px, w, h, items) {
+    const a = cut(px, w, h, items, 14);
     const over = (p, q) => Math.max(0, Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y)) / Math.min(p.w * p.h, q.w * q.h);
-    const b = cut(px, w, h, items, 6); return a.map((f, i) => !f.ok && b[i].ok && !a.some(g => g.ok && over(g, b[i]) > .3) ? b[i] : f);
+    const b = cut(px, w, h, items, 6); 
+    // Los zapatos claros sobre fondo claro casi no tienen borde: la segunda lectura completa lo que falta.
+    return a.map((f, i) => {
+      const s = b[i]; if (!s.ok) return f; if (!f.ok) return a.some(g => g.ok && over(g, s) > .3) ? f : s;
+      const x = Math.min(f.x, s.x), y = Math.min(f.y, s.y), u = { x, y, w: Math.max(f.x + f.w, s.x + s.w) - x, h: Math.max(f.y + f.h, s.y + s.h) - y, ok: true };
+      return over(f, s) > .5 && u.w * u.h < 3 * f.w * f.h && !a.some((g, j) => j !== i && g.ok && over(g, u) > Math.max(.12, over(g, f))) ? u : f;
+    });
   }
   function cut(px, w, h, items, EDGE) {
     const labels = items.map(a => { const [x, y, c, d] = a.r.map(Number); return { x0: x * w, y0: y * h, x1: (x + c) * w, y1: (y + d) * h }; });
@@ -52,7 +66,7 @@
     return labels.map((l, i) => {
       const f = ans[i] >= 0 ? { ...fs[ans[i]] } : null;
       let ok = !!f && f.x1 - f.x0 < w * .8 && f.y1 - f.y0 < h * .55 && gap(l, f) < w * .3, b = f;
-      if (ok) bs.forEach(s => { if (!fs.includes(s) && s.n > 6 && gap(s, f) < 5) { b.x0 = Math.min(b.x0, s.x0); b.x1 = Math.max(b.x1, s.x1); b.y0 = Math.min(b.y0, s.y0); b.y1 = Math.max(b.y1, s.y1); } });
+      if (ok) bs.forEach(s => { if (!fs.includes(s) && s.n > 6 && gap(s, f) < 8) { b.x0 = Math.min(b.x0, s.x0); b.x1 = Math.max(b.x1, s.x1); b.y0 = Math.min(b.y0, s.y0); b.y1 = Math.max(b.y1, s.y1); } });
       else {   // Fotos de ambiente: no se puede separar el zapato, así que se acerca la zona del texto.
         const cx = (l.x0 + l.x1) / 2, cy = (l.y0 + l.y1) / 2, k = items.length > 1 ? 1 : 1.5, W2 = Math.min(w, w * .9 * k), H2 = Math.min(h, h * .42 * k);
         const x0 = Math.min(Math.max(0, cx - W2 / 2), w - W2), y0 = Math.min(Math.max(0, cy - H2 / 2), h - H2); b = { x0, y0, x1: x0 + W2, y1: y0 + H2 };

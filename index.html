@@ -75,13 +75,13 @@ dialog h2{font-size:24px;font-weight:800;line-height:1.15}
 .data dt{font-size:13px;color:var(--mute)}.data dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 #nZ{display:grid;gap:10px}#nZ[hidden]{display:none}#nZ>button{justify-self:start}.z{border:1px solid var(--line);border-left-width:6px;border-radius:6px;padding:12px;display:grid;gap:8px}.z.si{border-left-color:var(--ok)}.z.si .zh strong{color:var(--ok)}.z.no{border-left-color:var(--red)}.z.no .zh strong{color:var(--redtx)}.z p,.zn{margin:0}.zn{font-size:14px;color:var(--mute)}.zg{color:var(--ok)}
 .zh{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between}.zh strong{font-size:17px}.zh span{font-weight:600}.z [aria-pressed=true]{background:var(--act);border-color:var(--act);color:#fff}
+.two .data{grid-template-columns:repeat(2,minmax(0,1fr))!important}.two .data dd{font-size:20px;font-weight:800}
 .zt{overflow-x:auto}.zt table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;background:none;font-variant-numeric:tabular-nums}.zt thead{display:table-header-group}.zt tr{display:table-row;padding:0;margin:0;border:0;background:none}
 .zt th,.zt td{display:table-cell;white-space:nowrap;overflow-wrap:normal;padding:6px 2px;text-align:center;border:0;font-size:15px;border-radius:4px}.zt td::before{content:none}.zt th:first-child{text-align:left;width:3.2em}.zt thead th{font-weight:600;color:var(--mute)}.zt thead .in{color:var(--ink);font-weight:800;box-shadow:inset 0 -3px var(--act)}.zt td{background:var(--soft)}
 .zt td.off{background:none;color:var(--mute)}.zt td.miss{background:var(--red);color:#fff;font-weight:700}.zt td.can{background:#14713f;color:#fff;font-weight:700}
-#dNote.wide{width:min(1480px,calc(100vw - 24px))}.nH{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.nH .row{align-items:center}.nH #nQ[hidden]{display:none}#nC{font-weight:600;min-width:5.5em;text-align:center}
+#dNote.wide{width:min(1360px,calc(100vw - 24px))}.nH{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.nH .row{align-items:center}.nH #nQ[hidden]{display:none}#nC{font-weight:600;min-width:5.5em;text-align:center}
 .nG,.nA,.nB,.nP{display:grid;gap:14px;align-content:start;min-width:0}.nP{gap:8px;justify-items:center}.nP[hidden]{display:none}.ph{position:relative;overflow:hidden;border-radius:6px;padding:0;border:0;min-height:0;display:block;background:#fff;cursor:zoom-in;max-width:100%}.ph img{position:absolute;display:block;max-width:none}.ph i{position:absolute;border:3px solid #c8102e;border-radius:4px}#dPh{width:max-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);background:var(--card)}#dPh .in{padding:12px;gap:10px;justify-items:center}@media(max-width:600px){#nQ{width:100%;justify-content:space-between;flex-wrap:nowrap}}
 @media(min-width:900px){.wide .nG{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);grid-template-rows:auto 1fr;gap:14px 24px}.wide .nB{grid-column:2;grid-row:1/3}.wide .nP{grid-column:1;grid-row:1}.wide .nA{grid-column:1;grid-row:2}.wide .nB,.two .nP{position:sticky;top:20px;align-self:start}.wide.two .nG{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr)}.wide.two .nP{grid-row:1/3}.wide.two .nA{grid-column:2;grid-row:1}.wide.two .nB{grid-column:2;grid-row:2;position:static}.wide .data{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1200px){.wide:not(.two) .nG{grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(320px,.95fr);grid-template-rows:auto}.wide:not(.two) .nP{grid-row:1;position:sticky;top:20px;align-self:start}.wide:not(.two) .nA{grid-column:2;grid-row:1}.wide:not(.two) .nB{grid-column:3;grid-row:1}}
 .dz{border:2px solid var(--act);border-radius:8px;padding:14px;min-width:0}.dz legend{font-size:18px;font-weight:800;padding:0 6px}#nV{margin-bottom:12px;display:grid;gap:10px}#nV[hidden]{display:none}#nV p{margin:0}.vc{display:grid;gap:8px}.vc+.vc{border-top:1px solid var(--line);padding-top:10px}.vh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.vh b{font-size:17px}.vh span{color:var(--mute)}.zc{font-size:20px;font-weight:800;margin:0}.vt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vt div{background:var(--soft);border-radius:6px;padding:8px 12px}.vt b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.vt span{font-size:14px;color:var(--mute)}
 .hot.sz{border:3px solid #8a3ffc;background:rgba(138,63,252,.12)}
 .alert{color:var(--redtx);font-weight:600;font-size:15px}
@@ -228,7 +228,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=2"></script><script src="foto.js?v=1"></script><script src="sir.js?v=2"></script>
+<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=2"></script><script src="foto.js?v=2"></script><script src="sir.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -240,7 +240,7 @@ const own = k => ses && PROPIO.test(k) ? `u:${ses.u}:${k}` : k;
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(own(k))) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(own(k), JSON.stringify(v)) } catch {} } };
 ses = mem.get('sesion', null);
 const DEC = { si: 'Se queda', ref: 'Se refuerza', no: 'No se queda', bien: 'Se ve bien', mal: 'Hay que mejorar' }, DEC0 = { 'Sí entra': 'si', 'No entra': 'no' };
-const TIP = ['Precio', 'Código', 'Color', 'Tallas', 'Nombre', 'Foto', 'Otro'], TIPM = ['Foto', 'Fondo', 'Luz', 'Tamaño', 'Ubicación', 'Textos', 'Otro'], TIPS = [...new Set([...TIP, ...TIPM])];
+const TIP = ['Precio', 'Código', 'Tallas', 'Nombre', 'Otro'], TIPM = ['Foto equivocada', 'Proyecto', 'Código', 'Color', 'Foto', 'Fondo', 'Luz', 'Tamaño', 'Ubicación', 'Textos', 'Otro'], TIPS = [...new Set([...TIP, ...TIPM])];
 // Merchandising revisa solo la estética: es todo usuario cuyo nombre empieza con “Merch”.
 const isM = u => /^merch/i.test(String(u || '').trim()), merch = !!ses && isM(ses.u);
 let db, user, assets, downloads, uid = null, owner = false, write = true;
@@ -249,11 +249,11 @@ const RX = self.RECIBE || ''; let lastRx = 0;
 let byU = '';
 let filter = '', tab = 'cat', cur = null, busy = false, seen = null, firstLoad = true;
 
-function drawForm(m) {
-  $('oDecT').textContent = m ? '¿Se ve bien?' : '¿Se queda en el catálogo?'; $('oTipT').textContent = m ? '¿Qué hay que mejorar?' : '¿Dónde está el error?';
-  $('nX').placeholder = m ? 'Por ejemplo: la foto se ve oscura y muy pequeña.' : 'Por ejemplo: el precio está mal.'; $('nF').placeholder = m ? 'Por ejemplo: cambiar la foto por una con más luz.' : 'Por ejemplo: cambiar el precio a 379 Bs.';
+function drawForm(m, had = []) {
+  $('oDecT').textContent = m ? '¿La foto corresponde y se ve bien?' : '¿Se queda en el catálogo?'; $('oTipT').textContent = m ? '¿Qué hay que mejorar?' : '¿Dónde está el error?';
+  $('nX').placeholder = m ? 'Por ejemplo: la foto no es de este código, o se ve oscura.' : 'Por ejemplo: el precio está mal.'; $('nF').placeholder = m ? 'Por ejemplo: poner la foto correcta, o una con más luz.' : 'Por ejemplo: cambiar el precio a 379 Bs.';
   $('oDec').innerHTML = [['', 'Sin decidir'], ...Object.entries(DEC).filter(([k]) => m === ['bien', 'mal'].includes(k))].map(([v, t]) => `<label><input type="radio" name="dec" value="${v}"><span>${t}</span></label>`).join('');
-  $('oTip').innerHTML = (m ? TIPM : TIP).map(t => `<label><input type="checkbox" name="tip" value="${t}"><span>${t}</span></label>`).join('');
+  $('oTip').innerHTML = [...new Set([...(m ? TIPM : TIP), ...had])].map(t => `<label><input type="checkbox" name="tip" value="${t}"><span>${t}</span></label>`).join('');
 }
 
 let tt;
@@ -433,7 +433,7 @@ $('dNote').addEventListener('close', () => { if (walked && cur && tab === 'cat')
 let whole = false, phNo = 0;
 function photo(n, a, f, big) {
   const p = pages[n - 1], q = +p.a || 1.45, c = f || { x: 0, y: 0, w: 1, h: 1 }, k = c.w / (c.h * q), [x, y, w, h] = a ? a.r.map(Number) : [];
-  const size = big ? `width:min(calc(100vw - 48px),calc((100dvh - 110px)*${k}))` : `width:min(100%,calc(62dvh*${k}))`;
+  const size = big ? `width:min(calc(100vw - 48px),calc((100dvh - 110px)*${k}))` : `width:min(100%,calc(${mode || !a ? 62 : 42}dvh*${k}))`;
   return `<${big ? 'div' : 'button type="button" data-big aria-label="Ampliar la foto"'} class="ph" style="${size};aspect-ratio:${k}${big ? ';cursor:default' : ''}"><img alt="${esc(f ? 'Foto de ' + (a.p || a.c) : 'Página ' + n + ' del catálogo')}" src="${esc(p.u)}" style="width:${100 / c.w}%;height:${100 / c.h}%;left:${-c.x / c.w * 100}%;top:${-c.y / c.h * 100}%">${a && !f ? `<i style="left:${(x - .012) * 100}%;top:${(y - .008) * 100}%;width:${(w + .024) * 100}%;height:${(h + .016) * 100}%"></i>` : ''}</${big ? 'div' : 'button'}>`;
 }
 async function drawThumb(n, a) {
@@ -451,10 +451,10 @@ $('phT').onclick = swap;
 /* ---------- Observación ---------- */
 function openNote(n, a, edit) {
   cur = { n, code: a ? a.c : '', a: a || null, edit: edit ? edit.id : null };
-  mode = edit ? isM(edit.who) : merch; drawForm(mode); whole = false;
+  mode = edit ? isM(edit.who) : merch; drawForm(mode, edit && edit.tip || []); whole = false;
   $('nT').textContent = a ? a.p || a.c : pageName(n);
   $('nD').hidden = !a;
-  if (a) $('nD').innerHTML = [['Código', a.c], ['Color', a.k], ['Tallas', a.t], ['Precio', a.b], ['Página', n], ['Categoría', (catOf(n) || {}).name]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'Sin dato')}</dd></div>`).join('');
+  if (a) $('nD').innerHTML = (mode ? [['Proyecto', a.p], ['Código', a.c], ['Color', a.k], ['Página', n]] : [['Código', a.c], ['Color', a.k], ['Tallas', a.t], ['Precio', a.b], ['Página', n], ['Categoría', (catOf(n) || {}).name]]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'Sin dato')}</dd></div>`).join('');
   $('nW').hidden = !(a && a.w); $('nW').textContent = a && a.w ? 'Revisar: ' + a.w + '.' : '';
   $('oDec').parentElement.hidden = false; auto = {}; drawSir(a); drawWhy(a); drawThumb(n, a);
   $('nE').hidden = true;
@@ -1015,10 +1015,10 @@ const adminDown = () => `<h2>Descargar</h2><p>Los dos archivos juntan las observ
 const adminUsers = () => `<h2>Usuarios</h2><div><button class="main" data-un="Planner ">Crear planner</button></div>
   <section><h3>Crear usuarios de Merchandising</h3><p style="margin:0 0 10px">Pulsa una categoría y ponle contraseña. Esa persona entrará directo a revisar cómo se ve su categoría.</p><div class="row pick">${catNames().map(n => { const u = 'Merchandising ' + n, on = users.some(x => plain(x) === plain(u)); return `<button data-un="${esc(u)}"${on ? ' disabled' : ''}>${esc(n)}${on ? ' ✓' : ''}</button>`; }).join('')}<button data-un="Merchandising ">Otro nombre</button></div></section>
   <section>${users.map(x => { const yo = same(x) === same(ses.u); return `<div class="line"><strong>${esc(x)}${yo ? ' (tú)' : ''}${isM(x) ? '<br><small style="font-weight:400">Revisa la estética</small>' : ''}</strong><span class="row"><button data-ue="${esc(x)}" aria-label="Cambiar contraseña de ${esc(x)}">Cambiar contraseña</button>${yo ? '' : `<button data-ud="${esc(x)}" aria-label="Eliminar ${esc(x)}">Eliminar</button>`}</span></div>`; }).join('')}</section>
-  <p>Los usuarios cuyo nombre empieza con “Merchandising” revisan solo cómo se ve el catálogo: no ven el stock y marcan “Se ve bien” o “Hay que mejorar”.</p>
+  <p>Los usuarios cuyo nombre empieza con “Merchandising” revisan que la foto corresponda al proyecto y al código, y que se vea bien: no ven el stock y marcan “Se ve bien” o “Hay que mejorar”.</p>
   <p>Si eliminas un usuario ya no podrá entrar. Las observaciones que envió se conservan en el consolidado.</p>`;
 const planMenu = () => `<h2>Hola, ${esc(ses.u)}</h2><section><h3>¿Qué quieres hacer?</h3><div class="tiles">
-  ${tile('cats', 'Revisar catálogo', merch ? myCat() ? `Revisa cómo se ven las fotos de ${esc(myCat())}.` : 'Elige una categoría y revisa cómo se ven las fotos.' : 'Elige tu categoría y deja observaciones en los artículos.')}
+  ${tile('cats', 'Revisar catálogo', merch ? myCat() ? `Revisa las fotos de ${esc(myCat())}: que correspondan al proyecto y al código, y que se vean bien.` : 'Elige una categoría y revisa que las fotos correspondan al proyecto y al código, y que se vean bien.' : 'Elige tu categoría y deja observaciones en los artículos.')}
   ${tile('obs', 'Mis observaciones', 'Mira lo que escribiste y descarga tu Excel.')}</div></section>`;
 function planCats() {
   const names = catNames(), fix = myCat(), mine = fix || names.find(n => same(n) === same(mem.get('mine:_', '')));
