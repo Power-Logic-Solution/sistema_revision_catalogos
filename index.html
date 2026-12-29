@@ -78,10 +78,10 @@ dialog h2{font-size:24px;font-weight:800;line-height:1.15}
 .zt{overflow-x:auto}.zt table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;background:none;font-variant-numeric:tabular-nums}.zt thead{display:table-header-group}.zt tr{display:table-row;padding:0;margin:0;border:0;background:none}
 .zt th,.zt td{display:table-cell;white-space:nowrap;overflow-wrap:normal;padding:6px 2px;text-align:center;border:0;font-size:15px;border-radius:4px}.zt td::before{content:none}.zt th:first-child{text-align:left;width:3.2em}.zt thead th{font-weight:600;color:var(--mute)}.zt thead .in{color:var(--ink);font-weight:800;box-shadow:inset 0 -3px var(--act)}.zt td{background:var(--soft)}
 .zt td.off{background:none;color:var(--mute)}.zt td.miss{background:var(--red);color:#fff;font-weight:700}.zt td.can{background:#14713f;color:#fff;font-weight:700}
-#dNote.wide{width:min(1360px,calc(100vw - 24px))}.nH{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.nH .row{align-items:center}.nH #nQ[hidden]{display:none}#nC{font-weight:600;min-width:5.5em;text-align:center}
-.nG,.nA,.nB{display:grid;gap:14px;align-content:start;min-width:0}.nP{display:none}@media(max-width:600px){#nQ{width:100%;justify-content:space-between;flex-wrap:nowrap}}
-@media(min-width:900px){.wide .nG{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:24px}.wide .nB,.wide .nP{position:sticky;top:20px;align-self:start}.wide .data{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1200px){.wide .nG{grid-template-columns:260px minmax(0,1.35fr) minmax(320px,1fr)}.wide .nP:not([hidden]){display:block}.nP div{position:relative;overflow:hidden;border-radius:6px}.nP img{width:100%;height:100%;display:block}.nP i{position:absolute;border:3px solid #c8102e;border-radius:4px}}
+#dNote.wide{width:min(1480px,calc(100vw - 24px))}.nH{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.nH .row{align-items:center}.nH #nQ[hidden]{display:none}#nC{font-weight:600;min-width:5.5em;text-align:center}
+.nG,.nA,.nB,.nP{display:grid;gap:14px;align-content:start;min-width:0}.nP{gap:8px;justify-items:center}.nP[hidden]{display:none}.ph{position:relative;overflow:hidden;border-radius:6px;padding:0;border:0;min-height:0;display:block;background:#fff;cursor:zoom-in;max-width:100%}.ph img{position:absolute;display:block;max-width:none}.ph i{position:absolute;border:3px solid #c8102e;border-radius:4px}#dPh{width:max-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);background:var(--card)}#dPh .in{padding:12px;gap:10px;justify-items:center}@media(max-width:600px){#nQ{width:100%;justify-content:space-between;flex-wrap:nowrap}}
+@media(min-width:900px){.wide .nG{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);grid-template-rows:auto 1fr;gap:14px 24px}.wide .nB{grid-column:2;grid-row:1/3}.wide .nP{grid-column:1;grid-row:1}.wide .nA{grid-column:1;grid-row:2}.wide .nB,.two .nP{position:sticky;top:20px;align-self:start}.wide.two .nG{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr)}.wide.two .nP{grid-row:1/3}.wide.two .nA{grid-column:2;grid-row:1}.wide.two .nB{grid-column:2;grid-row:2;position:static}.wide .data{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1200px){.wide:not(.two) .nG{grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(320px,.95fr);grid-template-rows:auto}.wide:not(.two) .nP{grid-row:1;position:sticky;top:20px;align-self:start}.wide:not(.two) .nA{grid-column:2;grid-row:1}.wide:not(.two) .nB{grid-column:3;grid-row:1}}
 .dz{border:2px solid var(--act);border-radius:8px;padding:14px;min-width:0}.dz legend{font-size:18px;font-weight:800;padding:0 6px}#nV{margin-bottom:12px;display:grid;gap:10px}#nV[hidden]{display:none}#nV p{margin:0}.vc{display:grid;gap:8px}.vc+.vc{border-top:1px solid var(--line);padding-top:10px}.vh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.vh b{font-size:17px}.vh span{color:var(--mute)}.zc{font-size:20px;font-weight:800;margin:0}.vt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vt div{background:var(--soft);border-radius:6px;padding:8px 12px}.vt b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.vt span{font-size:14px;color:var(--mute)}
 .hot.sz{border:3px solid #8a3ffc;background:rgba(138,63,252,.12)}
 .alert{color:var(--redtx);font-weight:600;font-size:15px}
@@ -91,8 +91,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:14px;paddi
 .opt input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .opt span{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px}
 .opt input:checked+span{background:var(--act);color:#fff;border-color:var(--act)}
-.opt input[value=no]:checked+span,#oTip input:checked+span{background:var(--red);border-color:var(--red)}
-.opt input[value=si]:checked+span{background:#14713f;border-color:#14713f}
+.opt input[value=no]:checked+span,.opt input[value=mal]:checked+span,#oTip input:checked+span{background:var(--red);border-color:var(--red)}
+.opt input[value=si]:checked+span,.opt input[value=bien]:checked+span{background:#14713f;border-color:#14713f}
 .opt input:focus-visible+span{outline:3px solid var(--act);outline-offset:2px}
 .end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 #fNote .end{position:sticky;bottom:0;background:var(--card);margin:0 -20px -20px;padding:12px 20px;border-top:1px solid var(--line)}
@@ -183,13 +183,15 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="nH"><h2 id="nT"></h2><div class="row" id="nQ"><button type="button" id="nPr">Anterior</button><span id="nC"></span><button type="button" id="nNx">Siguiente</button></div></div>
   <div class="nG"><div class="nP" id="nP" hidden></div><div class="nA"><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p><section id="nZ" aria-label="Tallas según el SIR" hidden></section>
   <div id="nOld"></div></div>
-  <div class="nB"><fieldset class="dz"><legend>¿Se queda en el catálogo?</legend><div id="nV" hidden></div><div class="opt" id="oDec"></div></fieldset>
-  <fieldset><legend>¿Dónde está el error?</legend><div class="opt" id="oTip"></div></fieldset>
+  <div class="nB"><fieldset class="dz"><legend id="oDecT"></legend><div id="nV" hidden></div><div class="opt" id="oDec"></div></fieldset>
+  <fieldset><legend id="oTipT"></legend><div class="opt" id="oTip"></div></fieldset>
   <label>Observación<textarea id="nX" rows="4" maxlength="2000" placeholder="Por ejemplo: el precio está mal."></textarea></label>
   <label>¿Cómo se soluciona?<textarea id="nF" rows="2" maxlength="1000" placeholder="Por ejemplo: cambiar el precio a 379 Bs."></textarea></label>
   <p class="alert" id="nE" role="alert" hidden></p></div></div>
   <div class="end"><button type="button" data-x>Cerrar</button><button id="nS">Guardar observación</button><button class="main" id="nG" value="next">Guardar y siguiente</button></div>
 </form></dialog>
+
+<dialog id="dPh" aria-label="Foto ampliada"><div class="in"><div id="phB"></div><div class="row"><button type="button" id="phT"></button><button type="button" class="main" data-x>Cerrar</button></div></div></dialog>
 
 <dialog id="dUp"><form id="fUp">
   <h2>Cargar catálogo</h2>
@@ -226,7 +228,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=1"></script><script src="sir.js?v=2"></script>
+<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=2"></script><script src="foto.js?v=1"></script><script src="sir.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -237,16 +239,22 @@ let ses = null;
 const own = k => ses && PROPIO.test(k) ? `u:${ses.u}:${k}` : k;
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(own(k))) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(own(k), JSON.stringify(v)) } catch {} } };
 ses = mem.get('sesion', null);
-const DEC = { si: 'Se queda', ref: 'Se refuerza', no: 'No se queda' }, DEC0 = { 'Sí entra': 'si', 'No entra': 'no' };
-const TIP = ['Precio', 'Código', 'Color', 'Tallas', 'Nombre', 'Foto', 'Otro'];
+const DEC = { si: 'Se queda', ref: 'Se refuerza', no: 'No se queda', bien: 'Se ve bien', mal: 'Hay que mejorar' }, DEC0 = { 'Sí entra': 'si', 'No entra': 'no' };
+const TIP = ['Precio', 'Código', 'Color', 'Tallas', 'Nombre', 'Foto', 'Otro'], TIPM = ['Foto', 'Fondo', 'Luz', 'Tamaño', 'Ubicación', 'Textos', 'Otro'], TIPS = [...new Set([...TIP, ...TIPM])];
+// Merchandising revisa solo la estética: es todo usuario cuyo nombre empieza con “Merch”.
+const isM = u => /^merch/i.test(String(u || '').trim()), merch = !!ses && isM(ses.u);
 let db, user, assets, downloads, uid = null, owner = false, write = true;
 let cats = [], cat = null, pages = [], notes = [], reviews = [], offs = [], loadNo = 0;
 const RX = self.RECIBE || ''; let lastRx = 0;
 let byU = '';
 let filter = '', tab = 'cat', cur = null, busy = false, seen = null, firstLoad = true;
 
-$('oDec').innerHTML = [['', 'Sin decidir'], ...Object.entries(DEC)].map(([v, t]) => `<label><input type="radio" name="dec" value="${v}"><span>${t}</span></label>`).join('');
-$('oTip').innerHTML = TIP.map(t => `<label><input type="checkbox" name="tip" value="${t}"><span>${t}</span></label>`).join('');
+function drawForm(m) {
+  $('oDecT').textContent = m ? '¿Se ve bien?' : '¿Se queda en el catálogo?'; $('oTipT').textContent = m ? '¿Qué hay que mejorar?' : '¿Dónde está el error?';
+  $('nX').placeholder = m ? 'Por ejemplo: la foto se ve oscura y muy pequeña.' : 'Por ejemplo: el precio está mal.'; $('nF').placeholder = m ? 'Por ejemplo: cambiar la foto por una con más luz.' : 'Por ejemplo: cambiar el precio a 379 Bs.';
+  $('oDec').innerHTML = [['', 'Sin decidir'], ...Object.entries(DEC).filter(([k]) => m === ['bien', 'mal'].includes(k))].map(([v, t]) => `<label><input type="radio" name="dec" value="${v}"><span>${t}</span></label>`).join('');
+  $('oTip').innerHTML = (m ? TIPM : TIP).map(t => `<label><input type="checkbox" name="tip" value="${t}"><span>${t}</span></label>`).join('');
+}
 
 let tt;
 function toast(s) { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 5000); }
@@ -259,6 +267,8 @@ const doneBy = k => {
   const r = write ? reviews.find(r => r.catId === k && r.done) : null, f = fin(k);
   return r && f ? { ...r, who: [...new Set([...r.who.split(', '), f.who])].join(', '), at: Math.max(r.at, f.at) } : r || f;
 };
+// El avance de Merchandising va aparte: no da por terminada la categoría del planner.
+const hasM = () => owner && users.some(isM), lookBy = k => { const l = Object.values(mem.get('rxmer:' + cat.id, {})).map(x => x[k]).filter(Boolean); return l.length ? 'terminada por ' + [...new Set(l.map(x => x.who))].join(', ') : ''; };
 const obsN = n => n + (n === 1 ? ' observación' : ' observaciones');
 const pageName = n => 'Página ' + n;
 const err = e => e && e.code === 'quota_exceeded' ? 'No queda espacio. Elimina un catálogo anterior.' : 'No se pudo guardar. Revisa tu conexión e intenta otra vez.';
@@ -334,12 +344,12 @@ function drawMe() {
 }
 
 /* ---------- Tallas del SIR ---------- */
-let sir = mem.get('sir', null), auto = {};
+let sir = merch ? null : mem.get('sir', null), auto = {}, mode = merch; $('bSir').hidden = merch;
 const badSir = a => Sir.check(sir, a).some(Sir.bad), week = () => sir && sir.week ? 'semana ' + sir.week.slice(-2) : 'cargado';
 const num = n => Number(n || 0).toLocaleString('es-BO'), plural = l => (l.length > 1 ? 'las tallas ' : 'la talla ') + l.join(', ').replace(/, (\d+)$/, ' y $1');
 function drawSirBtn() { $('bSir').textContent = sir ? `SIR ${week()}` : 'Cargar SIR'; $('oSir').hidden = $('oSir').disabled = !sir; $('oRet').hidden = $('oRet').disabled = !sir || !sir.r; if ($('solo').selectedOptions[0]?.disabled) $('solo').value = ''; }
 function drawSir(a) {
-  const l = Sir.check(sir, a), box = $('nZ'); box.hidden = !a || !!sir && !l.length; if (box.hidden) return;
+  const l = Sir.check(sir, a), box = $('nZ'); box.hidden = !a || mode || !!sir && !l.length; if (box.hidden) return;
   if (!sir) { box.innerHTML = '<p class="zn">Carga el SIR de la semana para ver aquí el stock de CAT y RET por talla y decidir si el artículo se queda o se refuerza.</p><button type="button" class="main" data-z="load">Cargar SIR</button>'; return; }
   const T = { ok: '✓ Las tallas coinciden', dif: 'Las tallas no coinciden', falta: 'El catálogo no trae la talla', cero: `En CAT ninguna talla tiene ${Sir.MIN} pares o más`, no: 'No está en el SIR, canal CAT', na: 'Este artículo no usa la matriz de tallas' };
   box.innerHTML = l.map((r, i) => {
@@ -356,7 +366,7 @@ function drawSir(a) {
 }
 // Resumen para decidir: cada código lleva su propio stock, sin sumarlo con los demás. La decisión la marca la persona.
 function drawWhy(a) {
-  const l = Sir.check(sir, a).filter(r => r.st !== 'na'), b = $('nV'), many = String(a && a.c || '').includes('/'); b.hidden = !l.length;
+  const l = mode ? [] : Sir.check(sir, a).filter(r => r.st !== 'na'), b = $('nV'), many = String(a && a.c || '').includes('/'); b.hidden = !l.length;
   b.innerHTML = l.map(r => {
     const sum = k => r.sizes.reduce((m, x) => m + Math.max(0, x[k]), 0), { can, miss } = r, no = sir.r ? ' y RET no tiene para reponer' : '';
     const t = can.length ? `Se puede${can.length > 1 ? 'n' : ''} reforzar ${plural(can)}: ${can.length > 1 ? 'faltan' : 'falta'} en CAT y RET tiene.${miss.length > can.length ? ' Otras tallas faltan en los dos.' : ''}` :
@@ -419,15 +429,29 @@ function step(d, saved) {
 }
 $('nPr').onclick = () => step(-1); $('nNx').onclick = () => step(1);
 $('dNote').addEventListener('close', () => { if (walked && cur && tab === 'cat') document.getElementById('p' + cur.n)?.scrollIntoView(); walked = false; });
-function drawThumb(n, a) {
-  const p = pages[n - 1], b = $('nP'); $('dNote').classList.toggle('wide', !!a); b.hidden = !a; if (!a) return;
-  const [x, y, w, h] = a.r.map(Number);
-  b.innerHTML = `<div style="aspect-ratio:1/${+p.a || 1.45}"><img alt="Página ${n} del catálogo" src="${esc(p.u)}"><i style="left:${(x - .012) * 100}%;top:${(y - .008) * 100}%;width:${(w + .024) * 100}%;height:${(h + .016) * 100}%"></i></div>`;
+// Foto del artículo en grande. “Ver página completa” muestra todo, con el texto del artículo marcado.
+let whole = false, phNo = 0;
+function photo(n, a, f, big) {
+  const p = pages[n - 1], q = +p.a || 1.45, c = f || { x: 0, y: 0, w: 1, h: 1 }, k = c.w / (c.h * q), [x, y, w, h] = a ? a.r.map(Number) : [];
+  const size = big ? `width:min(calc(100vw - 48px),calc((100dvh - 110px)*${k}))` : `width:min(100%,calc(62dvh*${k}))`;
+  return `<${big ? 'div' : 'button type="button" data-big aria-label="Ampliar la foto"'} class="ph" style="${size};aspect-ratio:${k}${big ? ';cursor:default' : ''}"><img alt="${esc(f ? 'Foto de ' + (a.p || a.c) : 'Página ' + n + ' del catálogo')}" src="${esc(p.u)}" style="width:${100 / c.w}%;height:${100 / c.h}%;left:${-c.x / c.w * 100}%;top:${-c.y / c.h * 100}%">${a && !f ? `<i style="left:${(x - .012) * 100}%;top:${(y - .008) * 100}%;width:${(w + .024) * 100}%;height:${(h + .016) * 100}%"></i>` : ''}</${big ? 'div' : 'button'}>`;
 }
+async function drawThumb(n, a) {
+  const b = $('nP'), no = ++phNo, p = pages[n - 1]; $('dNote').classList.add('wide'); $('dNote').classList.toggle('two', mode || !a); b.hidden = false; b.innerHTML = '';
+  let f = null; if (a && !whole) try { f = (await Foto.page(p))[p.i.indexOf(a)] || null; } catch {}
+  if (no !== phNo) return;
+  const t = whole ? 'Ver solo el artículo' : 'Ver página completa';
+  b.innerHTML = photo(n, a, f) + (a ? `<button type="button" data-all>${t}</button>` : '');
+  $('phB').innerHTML = photo(n, a, f, true); $('phT').textContent = t; $('phT').hidden = !a;
+}
+const swap = () => { whole = !whole; return drawThumb(cur.n, cur.a); };
+$('nP').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if ('big' in b.dataset) return $('dPh').showModal(); await swap(); $('nP').querySelector('[data-all]')?.focus(); };
+$('phT').onclick = swap;
 
 /* ---------- Observación ---------- */
 function openNote(n, a, edit) {
   cur = { n, code: a ? a.c : '', a: a || null, edit: edit ? edit.id : null };
+  mode = edit ? isM(edit.who) : merch; drawForm(mode); whole = false;
   $('nT').textContent = a ? a.p || a.c : pageName(n);
   $('nD').hidden = !a;
   if (a) $('nD').innerHTML = [['Código', a.c], ['Color', a.k], ['Tallas', a.t], ['Precio', a.b], ['Página', n], ['Categoría', (catOf(n) || {}).name]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'Sin dato')}</dd></div>`).join('');
@@ -445,6 +469,7 @@ const isMine = o => owner || o.local || (uid && o.by === uid);
 function drawOld() {
   $('nOld').innerHTML = all().filter(o => o.page === cur.n && (o.code || '') === cur.code && o.id !== cur.edit).map(o => `<div class="old"><strong>${esc(o.who)}</strong> <span style="color:var(--mute)">${when(o.at)}</span><p>${esc(line(o))}</p>${isMine(o) ? `<div class="row"><button type="button" data-ed="${esc(o.id)}">Editar</button><button type="button" data-rm="${esc(o.id)}">Borrar</button></div>` : ''}</div>`).join('');
 }
+const isLook = o => o.dec === 'bien' || o.dec === 'mal';
 const line = o => [DEC[o.dec], (o.tip || []).join(', '), o.text, o.fix && 'Solución: ' + o.fix].filter(Boolean).join('. ');
 async function saveNote(o, id) {
   const { id: _i, local: _l, ...d } = o;
@@ -496,13 +521,13 @@ function drawCon() {
   const us = [...new Set(all().map(o => o.who))].sort((a, b) => a.localeCompare(b));
   if (byU && !us.includes(byU)) byU = '';
   const ns = all(), dn = cat.cats.filter(c => doneBy(c.id)).length, s = sorted();
-  $('con').innerHTML = `${write ? `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Se quedan: ${ns.filter(o => o.dec === 'si').length}. Se refuerzan: ${ns.filter(o => o.dec === 'ref').length}. No se quedan: ${ns.filter(o => o.dec === 'no').length}.</p>
+  $('con').innerHTML = `${write ? `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Se quedan: ${ns.filter(o => o.dec === 'si').length}. Se refuerzan: ${ns.filter(o => o.dec === 'ref').length}. No se quedan: ${ns.filter(o => o.dec === 'no').length}.${hasM() || ns.some(isLook) ? ` Se ven bien: ${ns.filter(o => o.dec === 'bien').length}. Hay que mejorar: ${ns.filter(o => o.dec === 'mal').length}.` : ''}</p>
   ${cat.cats.map(c => { const r = doneBy(c.id), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
-    return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}</span><span>${k} obs.</span></div>`; }).join('')}</section>` : `<section><h2>Mis observaciones</h2><p style="margin:8px 0 0">${obsN(s.length)} en ${esc((cat.cats.find(c => c.id === filter) || { name: 'todo el catálogo' }).name)}.</p></section>`}
+    return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}${hasM() ? `<br>Merchandising: ${esc(lookBy(c.id)) || 'falta terminar'}` : ''}</span><span>${k} obs.</span></div>`; }).join('')}</section>` : `<section><h2>Mis observaciones</h2><p style="margin:8px 0 0">${obsN(s.length)} en ${esc((cat.cats.find(c => c.id === filter) || { name: 'todo el catálogo' }).name)}.</p></section>`}
   <section><div class="row" style="margin-bottom:12px">${owner ? `<button class="main" id="cP"${toFix(s).length ? '' : ' disabled'}>PDF para el editor</button>` : ''}<button class="${owner ? '' : 'main'}" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button>${write ? `<button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>` : ''}${owner && RX ? '<button id="cU">Actualizar</button>' : ''}${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>${owner && RX ? `<p style="margin:0 0 12px">Las observaciones llegan solas a medida que cada persona las escribe.${lastRx ? ' Última comprobación: ' + when(lastRx) + '.' : ''}</p>` : ''}
   ${owner && us.length ? `<label style="max-width:300px;margin:0 0 14px">Ver observaciones de<select id="cF"><option value="">Todos (${ns.length})</option>${us.map(x => `<option value="${esc(x)}"${x === byU ? ' selected' : ''}>${esc(x)} (${ns.filter(o => o.who === x).length})</option>`).join('')}</select></label>` : ''}
   ${s.length ? `<table><thead><tr><th>Pág.</th><th>Artículo</th><th>Código</th><th>Color</th><th>Tallas</th><th>Precio</th><th>Observación</th><th>Cómo solucionarlo</th><th>Quién</th><th></th></tr></thead><tbody>${s.map(o => `<tr class="${o.applied ? 'ap' : ''}">${[['Pág.', o.page], ['Artículo', esc(o.name || 'Toda la página')], ['Código', esc(o.code)], ['Color', esc(o.color)], ['Tallas', esc(o.sizes)], ['Precio', esc(o.price)],
-    ['Observación', `<span>${o.dec ? `<span class="${o.dec === 'no' ? 'no' : 'si'}">${DEC[o.dec] || ''}</span> ` : ''}${esc([(o.tip || []).join(', '), o.text].filter(Boolean).join(': '))}</span>`], ['Solución', esc(o.fix)], ['Quién', esc(o.who)],
+    ['Observación', `<span>${o.dec ? `<span class="${o.dec === 'no' || o.dec === 'mal' ? 'no' : 'si'}">${DEC[o.dec] || ''}</span> ` : ''}${esc([(o.tip || []).join(', '), o.text].filter(Boolean).join(': '))}</span>`], ['Solución', esc(o.fix)], ['Quién', esc(o.who)],
     ['', `<span class="row"><button data-go="${esc(o.id)}">Ver</button>${owner ? `<button data-ap="${esc(o.id)}">${o.applied ? 'Corregido ✓' : 'Marcar corregido'}</button>` : ''}</span>`]].map(([l, v]) => `<td data-l="${l}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Todavía no hay observaciones aquí.</p>'}</section>`;
 }
 $('con').onchange = e => { if (e.target.id === 'cF') { byU = e.target.value; drawCon(); $('cF').focus(); } };
@@ -561,8 +586,8 @@ function merge(r, k, a) {
 function book(l, info) {
   const wb = XLSX.utils.book_new(), names = new Set();
   const add = (n, l) => {
-    const ws = XLSX.utils.json_to_sheet(l.flatMap(split).map(o => ({ 'Código': o.code || 'Toda la página', 'Categoría': catName(o), 'Error': (o.tip || []).join(', '), 'Observación': o.text || '', 'Cómo solucionarlo': o.fix || '', '¿Se queda?': DEC[o.dec] || '', 'Página': o.page, 'Proyecto': o.name, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, 'Encargada': o.who, 'Fecha': when(o.at), ...(info ? {} : { 'Corregido': o.applied ? 'Sí' : 'No' }), 'Ref': o.id })));
-    ws['!cols'] = [26, 14, 18, 50, 44, 11, 8, 18, 16, 26, 11, 18, 14, 12, 18].map(wch => ({ wch }));
+    const ws = XLSX.utils.json_to_sheet(l.flatMap(split).map(o => ({ 'Código': o.code || 'Toda la página', 'Categoría': catName(o), 'Error': (o.tip || []).join(', '), 'Observación': o.text || '', 'Cómo solucionarlo': o.fix || '', '¿Se queda?': isLook(o) ? '' : DEC[o.dec] || '', '¿Se ve bien?': isLook(o) ? DEC[o.dec] : '', 'Página': o.page, 'Proyecto': o.name, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, 'Encargada': o.who, 'Fecha': when(o.at), ...(info ? {} : { 'Corregido': o.applied ? 'Sí' : 'No' }), 'Ref': o.id })));
+    ws['!cols'] = [26, 14, 18, 50, 44, 13, 17, 8, 18, 16, 26, 11, 18, 14, 12, 18].map(wch => ({ wch }));
     if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
     let k = n.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28), i = 2; while (names.has(k)) k = k.slice(0, 26) + i++; names.add(k);
     XLSX.utils.book_append_sheet(wb, ws, k);
@@ -592,7 +617,7 @@ async function excel(b, whole) {
   b.disabled = false;
 }
 // PDF para quien edita: solo lo que falta corregir.
-const toFix = l => l.filter(o => !o.applied && (o.dec === 'no' || (o.tip || []).length || o.text || o.fix));
+const toFix = l => l.filter(o => !o.applied && (o.dec === 'no' || o.dec === 'mal' || (o.tip || []).length || o.text || o.fix));
 async function pdf(b, whole) {
   const f = filter, w = byU, c = cat; let l;
   if (whole) filter = byU = '';
@@ -638,7 +663,7 @@ $('fIn').onsubmit = async e => {
         const p = at.page, a = at.a; if (p !== was) moved++;
         const ref = String(r.Ref).replace(/[^a-z0-9]/gi, '').slice(0, 40), id = ref ? (other ? cat.id + ref : ref) : newId();
         const old = notes.find(o => o.id === id), t = String(r.Error).split(',').map(s => s.trim());
-        await db.doc('notes/' + id).set({ cid: cat.id, page: p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: Object.keys(DEC).find(k => DEC[k] === r['¿Se queda?']) || DEC0[r['¿Entra?']] || '', tip: TIP.filter(x => t.includes(x)), text: merge(r, 'Observación', a).slice(0, 2000), fix: merge(r, 'Cómo solucionarlo', a).slice(0, 1000), who: String(r.Encargada || info.encargada || 'Sin nombre').slice(0, 60), by: null, at: +info.fecha || Date.now(), applied: old ? !!old.applied : false });
+        await db.doc('notes/' + id).set({ cid: cat.id, page: p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: Object.keys(DEC).find(k => DEC[k] === (r['¿Se queda?'] || r['¿Se ve bien?'])) || DEC0[r['¿Entra?']] || '', tip: TIPS.filter(x => t.includes(x)), text: merge(r, 'Observación', a).slice(0, 2000), fix: merge(r, 'Cómo solucionarlo', a).slice(0, 1000), who: String(r.Encargada || info.encargada || 'Sin nombre').slice(0, 60), by: null, at: +info.fecha || Date.now(), applied: old ? !!old.applied : false });
         n++;
       }
       if (lost.length) bad.push(`${f.name}: no se agregaron ${lost.join(', ')} porque no están en este catálogo`);
@@ -698,12 +723,13 @@ async function take(c, r) {
     if (!id || !pages[p - 1] || old && old.dev && old.dev !== dev) continue;
     keep.add(id); if (old && old.mod) continue;
     const code = str(o.code, 200), a = pages[p - 1].i.find(a => a.c === code) || {};
-    const n = { cid: c.id, page: p, code, name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: DEC[o.dec] ? o.dec : '', tip: TIP.filter(t => (Array.isArray(o.tip) ? o.tip : []).includes(t)), text: str(o.text, 2000), fix: str(o.fix, 1000), who: str(r.who || 'Sin nombre', 60), by: null, at: +o.at > 0 && +o.at < 9e12 ? +o.at : r.at, dev };
+    const n = { cid: c.id, page: p, code, name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: DEC[o.dec] ? o.dec : '', tip: TIPS.filter(t => (Array.isArray(o.tip) ? o.tip : []).includes(t)), text: str(o.text, 2000), fix: str(o.fix, 1000), who: str(r.who || 'Sin nombre', 60), by: null, at: +o.at > 0 && +o.at < 9e12 ? +o.at : r.at, dev };
     await db.doc('notes/' + id).set({ ...n, applied: !!(old && old.applied && line(old) === line(n)) });
   }
   for (const o of notes.filter(o => o.dev === dev && !o.mod && !keep.has(o.id))) await db.doc('notes/' + o.id).delete();
   const f = mem.get('rxfin:' + c.id, {}); f[dev] = {};
   c.cats.forEach(k => { const x = d.fin && d.fin[k.id]; if (x) f[dev][k.id] = { who: str(r.who, 60), at: +x.at > 0 && +x.at < 9e12 ? +x.at : r.at }; });
+  if (isM(r.who)) { const g = mem.get('rxmer:' + c.id, {}); g[dev] = f[dev]; f[dev] = {}; mem.set('rxmer:' + c.id, g); }
   mem.set('rxfin:' + c.id, f);
   for (const k of c.cats) {
     const l = Object.values(f).map(x => x[k.id]).filter(Boolean), old = reviews.find(x => x.catId === k.id);
@@ -939,7 +965,10 @@ $('pg').onchange = () => {
 $('pg').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('pg').blur(); } };
 
 /* ---------- Inicio ---------- */
-const same = s => String(s).trim().toLowerCase();
+const same = s => String(s).trim().toLowerCase(), plain = s => same(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const catNames = () => [...new Map(cats.flatMap(c => c.cats).map(c => [same(c.name), c.name])).values()];
+// “Merchandising Dama” revisa Dama: la categoría sale del nombre del usuario.
+const myCat = () => merch ? catNames().find(n => plain(ses.u).endsWith(' ' + plain(n))) : undefined;
 const head = () => { drawNav(); drawSave(); $('bHome').hidden = true; if (!cat) $('pn').hidden = true; $('bEdit').hidden = !owner || !cat; $('cat').hidden = true; };
 let homeNo = 0, view = 'menu', users = mem.get('usuarios', null) || self.USUARIOS || [];
 const info = {};
@@ -963,7 +992,7 @@ function go(v) {
   inside(); view = v; drawHome(); scrollTo(0, 0); if (v === 'users') loadUsers();
 }
 const tile = (v, t, p) => `<button class="tile" data-v="${v}"><strong>${t}</strong><span>${p}</span></button>`;
-const prog = c => { const i = info[c.id]; return !i ? 'Consultando el avance…' : i.bad ? 'No se pudo consultar el avance. Revisa tu conexión.' : `${Object.keys(i.fin).length} de ${c.cats.length} categorías terminadas. ${obsN(i.n)}.${i.old ? ' ' + i.old : ''}`; };
+const prog = c => { const i = info[c.id]; return !i ? 'Consultando el avance…' : i.bad ? 'No se pudo consultar el avance. Revisa tu conexión.' : `${Object.keys(i.fin).length} de ${c.cats.length} categorías terminadas. ${users.some(isM) ? `Merchandising: ${Object.keys(i.mer || {}).length} de ${c.cats.length}. ` : ''}${obsN(i.n)}.${i.old ? ' ' + i.old : ''}`; };
 const mineObs = c => mem.get('obs:' + c.id, []).length;
 function drawHome() {
   head(); if (cat) return;
@@ -974,7 +1003,7 @@ const adminMenu = () => `<h2>Hola, ${esc(ses.u)}</h2><section><h3>Avance de la r
   <div class="row"><button class="main" data-con="${esc(c.id)}">Ver observaciones</button><button data-pdf="${esc(c.id)}">PDF para el editor</button></div></div>`).join('')}</section>
   <section><h3>Administrar</h3><div class="tiles">
   <button class="tile" data-new><strong>Cargar catálogo nuevo</strong><span>Elige el PDF. Al terminar verás qué archivos subir a GitHub.</span></button>
-  ${tile('users', 'Usuarios', 'Crear planners, cambiar contraseñas o eliminar usuarios.')}</div></section>`;
+  ${tile('users', 'Usuarios', 'Crear planners y usuarios de Merchandising, cambiar contraseñas o eliminar usuarios.')}</div></section>`;
 const adminCats = () => `<h2>Catálogos</h2><div><button data-new>Cargar catálogo nuevo</button></div><section>${cats.map(c => {
   const i = info[c.id];
   return `<div class="card"><strong>${esc(c.name)}</strong><span>${prog(c)}</span>
@@ -983,17 +1012,19 @@ const adminCats = () => `<h2>Catálogos</h2><div><button data-new>Cargar catálo
 }).join('')}</section>`;
 const adminPick = (t, p, b, d) => `<h2>${t}</h2><section><h3>${p}</h3>${cats.map(c => `<div class="card"><strong>${esc(c.name)}</strong><span>${prog(c)}</span><div class="row"><button class="main" ${d}="${esc(c.id)}">${b}</button></div></div>`).join('')}</section>`;
 const adminDown = () => `<h2>Descargar</h2><p>Los dos archivos juntan las observaciones de todos los planners. El PDF trae solo lo que falta corregir, con la imagen de cada página; el Excel trae todo.</p><section>${cats.map(c => `<div class="card"><strong>${esc(c.name)}</strong><span>${prog(c)}</span><div class="row"><button class="main" data-pdf="${esc(c.id)}">PDF para el editor</button><button data-xl="${esc(c.id)}">Excel consolidado</button></div></div>`).join('')}</section>`;
-const adminUsers = () => `<h2>Usuarios</h2><div><button class="main" data-un>Crear usuario</button></div>
-  <section>${users.map(x => { const yo = same(x) === same(ses.u); return `<div class="line"><strong>${esc(x)}${yo ? ' (tú)' : ''}</strong><span class="row"><button data-ue="${esc(x)}" aria-label="Cambiar contraseña de ${esc(x)}">Cambiar contraseña</button>${yo ? '' : `<button data-ud="${esc(x)}" aria-label="Eliminar ${esc(x)}">Eliminar</button>`}</span></div>`; }).join('')}</section>
+const adminUsers = () => `<h2>Usuarios</h2><div><button class="main" data-un="Planner ">Crear planner</button></div>
+  <section><h3>Crear usuarios de Merchandising</h3><p style="margin:0 0 10px">Pulsa una categoría y ponle contraseña. Esa persona entrará directo a revisar cómo se ve su categoría.</p><div class="row pick">${catNames().map(n => { const u = 'Merchandising ' + n, on = users.some(x => plain(x) === plain(u)); return `<button data-un="${esc(u)}"${on ? ' disabled' : ''}>${esc(n)}${on ? ' ✓' : ''}</button>`; }).join('')}<button data-un="Merchandising ">Otro nombre</button></div></section>
+  <section>${users.map(x => { const yo = same(x) === same(ses.u); return `<div class="line"><strong>${esc(x)}${yo ? ' (tú)' : ''}${isM(x) ? '<br><small style="font-weight:400">Revisa la estética</small>' : ''}</strong><span class="row"><button data-ue="${esc(x)}" aria-label="Cambiar contraseña de ${esc(x)}">Cambiar contraseña</button>${yo ? '' : `<button data-ud="${esc(x)}" aria-label="Eliminar ${esc(x)}">Eliminar</button>`}</span></div>`; }).join('')}</section>
+  <p>Los usuarios cuyo nombre empieza con “Merchandising” revisan solo cómo se ve el catálogo: no ven el stock y marcan “Se ve bien” o “Hay que mejorar”.</p>
   <p>Si eliminas un usuario ya no podrá entrar. Las observaciones que envió se conservan en el consolidado.</p>`;
 const planMenu = () => `<h2>Hola, ${esc(ses.u)}</h2><section><h3>¿Qué quieres hacer?</h3><div class="tiles">
-  ${tile('cats', 'Revisar catálogo', 'Elige tu categoría y deja observaciones en los artículos.')}
+  ${tile('cats', 'Revisar catálogo', merch ? myCat() ? `Revisa cómo se ven las fotos de ${esc(myCat())}.` : 'Elige una categoría y revisa cómo se ven las fotos.' : 'Elige tu categoría y deja observaciones en los artículos.')}
   ${tile('obs', 'Mis observaciones', 'Mira lo que escribiste y descarga tu Excel.')}</div></section>`;
 function planCats() {
-  const names = [...new Map(cats.flatMap(c => c.cats).map(c => [same(c.name), c.name])).values()], mine = names.find(n => same(n) === same(mem.get('mine:_', '')));
+  const names = catNames(), fix = myCat(), mine = fix || names.find(n => same(n) === same(mem.get('mine:_', '')));
   return `<h2>Revisar catálogo</h2>
-  <section><h3>1. ¿Qué categoría revisas?</h3><div class="row pick">${names.map(n => `<button data-mc="${esc(n)}" aria-pressed="${n === mine}">${esc(n)}</button>`).join('')}</div></section>
-  ${mine ? `<section><h3>2. ¿Qué catálogo vas a revisar?</h3>${cats.map(c => {
+  ${fix ? `<p>Tu categoría: <strong>${esc(fix)}</strong></p>` : `<section><h3>1. ¿Qué categoría revisas?</h3><div class="row pick">${names.map(n => `<button data-mc="${esc(n)}" aria-pressed="${n === mine}">${esc(n)}</button>`).join('')}</div></section>`}
+  ${mine ? `<section><h3>${fix ? '' : '2. '}¿Qué catálogo vas a revisar?</h3>${cats.map(c => {
     const k = c.cats.find(k => same(k.name) === same(mine));
     if (!k) return `<div class="card"><strong>${esc(c.name)}</strong><span>No tiene páginas de ${esc(mine)}.</span></div>`;
     const f = mem.get(`fin:${c.id}:${k.id}`, null), n = mem.get('obs:' + c.id, []).filter(o => o.page >= k.from && o.page <= k.to).length;
@@ -1013,8 +1044,8 @@ async function progress() {
   draw();
   await Promise.all(cats.map(async c => {
     try {
-      const { revisiones: l } = await call({ a: 'leer', cat: c.id, desde: 0 }), i = { fin: {}, n: 0 }; fresh[c.id] = { l, t: Date.now() };
-      l.forEach(r => { let d; try { d = JSON.parse(r.datos); } catch { return; } i.n += Array.isArray(d.notes) ? d.notes.length : 0; c.cats.forEach(k => { if (d.fin && d.fin[k.id] && !(i.fin[k.id] = i.fin[k.id] || []).includes(r.who)) i.fin[k.id].push(r.who); }); });
+      const { revisiones: l } = await call({ a: 'leer', cat: c.id, desde: 0 }), i = { fin: {}, mer: {}, n: 0 }; fresh[c.id] = { l, t: Date.now() };
+      l.forEach(r => { let d; try { d = JSON.parse(r.datos); } catch { return; } i.n += Array.isArray(d.notes) ? d.notes.length : 0; const to = isM(r.who) ? i.mer : i.fin; c.cats.forEach(k => { if (d.fin && d.fin[k.id] && !(to[k.id] = to[k.id] || []).includes(r.who)) to[k.id].push(r.who); }); });
       info[c.id] = i; mem.set('av:' + c.id, i);
     } catch { info[c.id] = info[c.id] ? { ...info[c.id], old: 'Sin conexión: es el último avance guardado.' } : { bad: true }; }
     draw();
@@ -1032,7 +1063,7 @@ $('home').onclick = async e => {
   if (d.v) return go(d.v);
   if ('new' in d) return $('bNew').click();
   if (d.mc) { mem.set('mine:_', d.mc); drawHome(); return [...$('home').querySelectorAll('[data-mc]')].find(x => x.dataset.mc === d.mc)?.focus(); }
-  if ('un' in d || d.ue) return userForm(d.ue || '');
+  if ('un' in d || d.ue) return userForm(d.ue || '', d.un);
   if (d.ud) {
     if (!d.ok) { d.ok = 1; b.textContent = '¿Eliminar? Confirmar'; return; }
     b.disabled = true; b.textContent = 'Eliminando…';
@@ -1043,10 +1074,10 @@ $('home').onclick = async e => {
   const id = d.op || d.con || d.xl || d.pdf; if (id) return openCat(id, { k: d.k, con: !d.op, xl: d.pdf ? 'pdf' : !!d.xl });
 };
 let whoU = '';
-function userForm(x) {
+function userForm(x, pre = '') {
   whoU = x; const yo = x && same(x) === same(ses.u);
   $('gT').textContent = !x ? 'Crear usuario' : yo ? 'Cambiar tu contraseña' : 'Cambiar la contraseña de ' + x;
-  $('gL').hidden = !!x; $('gU').value = ''; $('gP').value = ''; $('gH').textContent = `Mínimo ${yo ? 6 : 4} letras o números.`;
+  $('gL').hidden = !!x; $('gU').value = pre; $('gP').value = ''; $('gH').textContent = `Mínimo ${yo ? 6 : 4} letras o números.`;
   $('gE').hidden = true; $('gS').textContent = x ? 'Guardar contraseña' : 'Crear usuario'; $('dUsr').showModal();
 }
 $('dUsr').oncancel = e => { if (busy) e.preventDefault(); };

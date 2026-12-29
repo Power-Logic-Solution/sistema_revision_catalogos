@@ -87,6 +87,7 @@
         if (i.code) put([o.code, o.color, o.sizes, o.price].filter(Boolean).join(', '), 9, MUTE);
         i.l.forEach(o => {
           y += 1.2;
+          if (o.dec === 'mal') put('Hay que mejorar cómo se ve', 11, RED, true);
           if (o.dec === 'no') put('No entra en el catálogo', 11, RED, true);
           if ((o.tip || []).length) put('Error en: ' + o.tip.join(', '), 10.5, RED, true);
           put(o.text, 10.5, TXT);
