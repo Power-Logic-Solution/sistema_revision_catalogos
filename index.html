@@ -82,7 +82,7 @@ dialog h2{font-size:24px;font-weight:800;line-height:1.15}
 .nG,.nA,.nB{display:grid;gap:14px;align-content:start;min-width:0}.nP{display:none}@media(max-width:600px){#nQ{width:100%;justify-content:space-between;flex-wrap:nowrap}}
 @media(min-width:900px){.wide .nG{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:24px}.wide .nB,.wide .nP{position:sticky;top:20px;align-self:start}.wide .data{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1200px){.wide .nG{grid-template-columns:260px minmax(0,1.35fr) minmax(320px,1fr)}.wide .nP:not([hidden]){display:block}.nP div{position:relative;overflow:hidden;border-radius:6px}.nP img{width:100%;height:100%;display:block}.nP i{position:absolute;border:3px solid #c8102e;border-radius:4px}}
-.dz{border:2px solid var(--act);border-radius:8px;padding:14px;min-width:0}.dz legend{font-size:18px;font-weight:800;padding:0 6px}#nV{margin-bottom:12px;display:grid;gap:10px}#nV[hidden]{display:none}#nV p{margin:0}.vt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vt div{background:var(--soft);border-radius:6px;padding:8px 12px}.vt b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.vt span{font-size:14px;color:var(--mute)}
+.dz{border:2px solid var(--act);border-radius:8px;padding:14px;min-width:0}.dz legend{font-size:18px;font-weight:800;padding:0 6px}#nV{margin-bottom:12px;display:grid;gap:10px}#nV[hidden]{display:none}#nV p{margin:0}.vc{display:grid;gap:8px}.vc+.vc{border-top:1px solid var(--line);padding-top:10px}.vh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.vh b{font-size:17px}.vh span{color:var(--mute)}.zc{font-size:20px;font-weight:800;margin:0}.vt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vt div{background:var(--soft);border-radius:6px;padding:8px 12px}.vt b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.vt span{font-size:14px;color:var(--mute)}
 .hot.sz{border:3px solid #8a3ffc;background:rgba(138,63,252,.12)}
 .alert{color:var(--redtx);font-weight:600;font-size:15px}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:14px;padding:0 0 6px}
@@ -344,7 +344,7 @@ function drawSir(a) {
   const T = { ok: '✓ Las tallas coinciden', dif: 'Las tallas no coinciden', falta: 'El catálogo no trae la talla', cero: `En CAT ninguna talla tiene ${Sir.MIN} pares o más`, no: 'No está en el SIR, canal CAT', na: 'Este artículo no usa la matriz de tallas' };
   box.innerHTML = l.map((r, i) => {
     const s = r.sizes || [], sum = k => s.reduce((n, x) => n + Math.max(0, x[k]), 0), cls = x => r.miss.includes(x[0]) ? ' miss' : x[1] < Sir.MIN ? ' off' : '';
-    return `<div class="z ${r.st === 'ok' ? 'si' : Sir.bad(r) ? 'no' : ''}"><div class="zh"><strong>${T[r.st]}</strong>${l.length > 1 ? `<span>${esc(r.c)}</span>` : ''}</div>
+    return `<div class="z ${r.st === 'ok' ? 'si' : Sir.bad(r) ? 'no' : ''}">${l.length > 1 ? `<p class="zc">${esc(r.c)}</p>` : ''}<div class="zh"><strong>${T[r.st]}</strong></div>
     ${r.st === 'na' ? '' : `<p>Catálogo: <b>${esc(r.cat || 'sin dato')}</b>. SIR (CAT): <b>${esc(r.sir || (r.st === 'no' ? 'no está' : 'sin tallas'))}</b>.</p>`}
     ${s.length ? `<div class="zt" tabindex="0" role="group" aria-label="Pares por talla"><table style="min-width:${s.length * 44 + 110}px"><thead><tr><th scope="col">Talla</th>${s.map(x => `<th scope="col" class="${r.in(x[0]) ? 'in' : ''}">${x[0]}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>
       <tr><th scope="row">CAT</th>${s.map(x => `<td class="${cls(x)}">${num(x[1])}</td>`).join('')}<td><b>${num(sum(1))}</b></td></tr>
@@ -354,14 +354,16 @@ function drawSir(a) {
     ${Sir.bad(r) || r.can && r.can.length ? `<div class="row">${r.sir && r.cat !== r.sir ? `<button type="button" data-z="cam" data-i="${i}" aria-pressed="false">${r.cat ? 'Cambiar a' : 'Poner'} ${r.sir}</button>` : ''}${r.can.length ? `<button type="button" data-z="rep" data-i="${i}" aria-pressed="false">Reponer ${r.can.join(', ')} desde RET</button>` : ''}${r.st === 'cero' ? `<button type="button" data-z="sin" data-i="${i}" aria-pressed="false">Anotar sin stock</button>` : ''}</div>` : ''}</div>`;
   }).join('') + `<p class="zn">Pares del SIR ${week()}. Una talla cuenta con ${Sir.MIN} pares o más. RET no incluye CAT.</p>` + (sir.r ? '' : '<button type="button" data-z="load">Vuelve a cargar el SIR para ver también RET</button>');
 }
-// Resumen para decidir: suma los pares de CAT y RET del artículo y dice qué se ve en el SIR. La decisión la marca la persona.
+// Resumen para decidir: cada código lleva su propio stock, sin sumarlo con los demás. La decisión la marca la persona.
 function drawWhy(a) {
-  const l = Sir.check(sir, a).filter(r => r.st !== 'na'), b = $('nV'); b.hidden = !l.length; if (b.hidden) return b.innerHTML = '';
-  const sum = k => l.reduce((n, r) => n + r.sizes.reduce((m, x) => m + Math.max(0, x[k]), 0), 0), all = k => [...new Set(l.flatMap(r => r[k]))].sort((x, y) => x - y), can = all('can'), miss = all('miss'), none = l.every(r => r.st === 'no' || r.st === 'cero');
-  const t = can.length ? `Se puede${can.length > 1 ? 'n' : ''} reforzar ${plural(can)}: ${can.length > 1 ? 'faltan' : 'falta'} en CAT y RET tiene.${miss.length > can.length ? ' Otras tallas faltan en los dos.' : ''}` :
-    none ? `CAT no tiene stock suficiente${sir.r ? ' y RET no tiene para reponer' : ''}.` : miss.length ? `En CAT ${miss.length > 1 ? 'faltan' : 'falta'} ${plural(miss)}${sir.r ? ' y RET no tiene para reponer' : ''}.` :
-    l.some(r => !r.cat) ? 'El catálogo no trae la talla: compara con la tabla del SIR.' : 'CAT tiene todas las tallas del catálogo.';
-  b.innerHTML = `<div class="vt"><div><span>Stock CAT</span><b>${num(sum(1))}</b></div><div><span>Stock RET</span><b>${sir.r ? num(sum(2)) : '–'}</b></div></div><p><strong>${t}</strong></p>`;
+  const l = Sir.check(sir, a).filter(r => r.st !== 'na'), b = $('nV'), many = String(a && a.c || '').includes('/'); b.hidden = !l.length;
+  b.innerHTML = l.map(r => {
+    const sum = k => r.sizes.reduce((m, x) => m + Math.max(0, x[k]), 0), { can, miss } = r, no = sir.r ? ' y RET no tiene para reponer' : '';
+    const t = can.length ? `Se puede${can.length > 1 ? 'n' : ''} reforzar ${plural(can)}: ${can.length > 1 ? 'faltan' : 'falta'} en CAT y RET tiene.${miss.length > can.length ? ' Otras tallas faltan en los dos.' : ''}` :
+      r.st === 'no' || r.st === 'cero' ? `CAT no tiene stock suficiente${no}.` : miss.length ? `En CAT ${miss.length > 1 ? 'faltan' : 'falta'} ${plural(miss)}${no}.` :
+      !r.cat ? 'El catálogo no trae la talla: compara con la tabla del SIR.' : 'CAT tiene todas las tallas del catálogo.';
+    return `<div class="vc">${many ? `<p class="vh"><b>${esc(r.c)}</b>${r.cat ? `<span>Tallas ${esc(r.cat)}</span>` : ''}</p>` : ''}<div class="vt"><div><span>Stock CAT</span><b>${num(sum(1))}</b></div><div><span>Stock RET</span><b>${sir.r ? num(sum(2)) : '–'}</b></div></div><p><strong>${t}</strong></p></div>`;
+  }).join('');
 }
 // Cada botón escribe la observación y la solución de ese código; si eliges otro botón, reemplaza lo anterior.
 $('nZ').onclick = e => {
@@ -542,13 +544,14 @@ function split(o) {
   const cs = String(o.code || '').split('/').map(c => c.trim()).filter(Boolean); if (cs.length < 2) return [o];
   const read = s => { const all = [], own = {}; String(s || '').split('\n').forEach(x => { x = x.trim(); if (!x) return; const c = cs.find(c => x.toUpperCase().startsWith(c.toUpperCase()) && !/[a-z0-9]/i.test(x[c.length] || ' ')); c ? (own[c] = own[c] || []).push(x.slice(c.length).replace(/^[\s:,.-]+/, '')) : all.push(x); }); return { all, own }; };
   const x = read(o.text), f = read(o.fix), part = (s, i) => { const l = String(s || '').split(' / '); return l.length === cs.length ? l[i] : s; };
-  const some = !o.dec && !x.all.length && !f.all.length && (Object.keys(x.own).length || Object.keys(f.own).length);
-  return cs.map((c, i) => ({ ...o, code: c, sizes: part(o.sizes, i), price: part(o.price, i), text: [...x.all, ...(x.own[c] || [])].join('\n'), fix: [...f.all, ...(f.own[c] || [])].join('\n'), skip: some && !x.own[c] && !f.own[c] })).filter(r => !r.skip);
+  const rep = cs.filter(c => /reponer/i.test((f.own[c] || []).join())), dec = c => o.dec === 'ref' && rep.length && !rep.includes(c) ? '' : o.dec;  // se refuerza solo el que se repone
+  const some = (!o.dec || o.dec === 'ref' && rep.length) && !x.all.length && !f.all.length && (Object.keys(x.own).length || Object.keys(f.own).length);
+  return cs.map((c, i) => ({ ...o, code: c, dec: dec(c), sizes: part(o.sizes, i), price: part(o.price, i), text: [...x.all, ...(x.own[c] || [])].join('\n'), fix: [...f.all, ...(f.own[c] || [])].join('\n'), skip: some && !x.own[c] && !f.own[c] })).filter(r => !r.skip);
 }
 // Al agregar un Excel recibido, las filas de una misma observación vuelven a ser una sola.
 function group(rows) {
   const m = new Map(); rows.forEach((r, i) => { const k = String(r.Ref || '').trim() || '#' + i, g = m.get(k); g ? g.push(r) : m.set(k, [r]); });
-  return [...m.values()].map(g => ({ ...g[0], 'Código': g.map(r => String(r['Código']).trim()).join(' / '), g }));
+  return [...m.values()].map(g => ({ ...g[0], 'Código': g.map(r => String(r['Código']).trim()).join(' / '), '¿Se queda?': g.map(r => r['¿Se queda?']).find(Boolean) || '', g }));
 }
 function merge(r, k, a) {
   const n = String(a.c || '').split('/').length, m = new Map(); if (n < 2 || r.g.some(x => String(x['Código']).includes('/'))) return String(r[k]);
