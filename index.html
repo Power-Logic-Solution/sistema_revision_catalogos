@@ -82,6 +82,7 @@ dialog h2{font-size:24px;font-weight:800;line-height:1.15}
 .nG,.nA,.nB{display:grid;gap:14px;align-content:start;min-width:0}.nP{display:none}@media(max-width:600px){#nQ{width:100%;justify-content:space-between;flex-wrap:nowrap}}
 @media(min-width:900px){.wide .nG{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:24px}.wide .nB,.wide .nP{position:sticky;top:20px;align-self:start}.wide .data{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1200px){.wide .nG{grid-template-columns:260px minmax(0,1.35fr) minmax(320px,1fr)}.wide .nP:not([hidden]){display:block}.nP div{position:relative;overflow:hidden;border-radius:6px}.nP img{width:100%;height:100%;display:block}.nP i{position:absolute;border:3px solid #c8102e;border-radius:4px}}
+.dz{border:2px solid var(--act);border-radius:8px;padding:14px;min-width:0}.dz legend{font-size:18px;font-weight:800;padding:0 6px}#nV{margin-bottom:12px;display:grid;gap:10px}#nV[hidden]{display:none}#nV p{margin:0}.vt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vt div{background:var(--soft);border-radius:6px;padding:8px 12px}.vt b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.vt span{font-size:14px;color:var(--mute)}
 .hot.sz{border:3px solid #8a3ffc;background:rgba(138,63,252,.12)}
 .alert{color:var(--redtx);font-weight:600;font-size:15px}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:14px;padding:0 0 6px}
@@ -182,7 +183,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="nH"><h2 id="nT"></h2><div class="row" id="nQ"><button type="button" id="nPr">Anterior</button><span id="nC"></span><button type="button" id="nNx">Siguiente</button></div></div>
   <div class="nG"><div class="nP" id="nP" hidden></div><div class="nA"><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p><section id="nZ" aria-label="Tallas según el SIR" hidden></section>
   <div id="nOld"></div></div>
-  <div class="nB"><fieldset><legend>¿Entra en el catálogo?</legend><div class="opt" id="oDec"></div></fieldset>
+  <div class="nB"><fieldset class="dz"><legend>¿Se queda en el catálogo?</legend><div id="nV" hidden></div><div class="opt" id="oDec"></div></fieldset>
   <fieldset><legend>¿Dónde está el error?</legend><div class="opt" id="oTip"></div></fieldset>
   <label>Observación<textarea id="nX" rows="4" maxlength="2000" placeholder="Por ejemplo: el precio está mal."></textarea></label>
   <label>¿Cómo se soluciona?<textarea id="nF" rows="2" maxlength="1000" placeholder="Por ejemplo: cambiar el precio a 379 Bs."></textarea></label>
@@ -236,7 +237,7 @@ let ses = null;
 const own = k => ses && PROPIO.test(k) ? `u:${ses.u}:${k}` : k;
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(own(k))) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(own(k), JSON.stringify(v)) } catch {} } };
 ses = mem.get('sesion', null);
-const DEC = { si: 'Sí entra', no: 'No entra' };
+const DEC = { si: 'Se queda', ref: 'Se refuerza', no: 'No se queda' }, DEC0 = { 'Sí entra': 'si', 'No entra': 'no' };
 const TIP = ['Precio', 'Código', 'Color', 'Tallas', 'Nombre', 'Foto', 'Otro'];
 let db, user, assets, downloads, uid = null, owner = false, write = true;
 let cats = [], cat = null, pages = [], notes = [], reviews = [], offs = [], loadNo = 0;
@@ -244,7 +245,7 @@ const RX = self.RECIBE || ''; let lastRx = 0;
 let byU = '';
 let filter = '', tab = 'cat', cur = null, busy = false, seen = null, firstLoad = true;
 
-$('oDec').innerHTML = [['', 'Sin decidir'], ['si', 'Sí entra'], ['no', 'No entra']].map(([v, t]) => `<label><input type="radio" name="dec" value="${v}"><span>${t}</span></label>`).join('');
+$('oDec').innerHTML = [['', 'Sin decidir'], ...Object.entries(DEC)].map(([v, t]) => `<label><input type="radio" name="dec" value="${v}"><span>${t}</span></label>`).join('');
 $('oTip').innerHTML = TIP.map(t => `<label><input type="checkbox" name="tip" value="${t}"><span>${t}</span></label>`).join('');
 
 let tt;
@@ -339,7 +340,7 @@ const num = n => Number(n || 0).toLocaleString('es-BO'), plural = l => (l.length
 function drawSirBtn() { $('bSir').textContent = sir ? `SIR ${week()}` : 'Cargar SIR'; $('oSir').hidden = $('oSir').disabled = !sir; $('oRet').hidden = $('oRet').disabled = !sir || !sir.r; if ($('solo').selectedOptions[0]?.disabled) $('solo').value = ''; }
 function drawSir(a) {
   const l = Sir.check(sir, a), box = $('nZ'); box.hidden = !a || !!sir && !l.length; if (box.hidden) return;
-  if (!sir) { box.innerHTML = '<p class="zn">Carga el SIR de la semana para ver aquí el stock de CAT y RET por talla.</p><button type="button" class="main" data-z="load">Cargar SIR</button>'; return; }
+  if (!sir) { box.innerHTML = '<p class="zn">Carga el SIR de la semana para ver aquí el stock de CAT y RET por talla y decidir si el artículo se queda o se refuerza.</p><button type="button" class="main" data-z="load">Cargar SIR</button>'; return; }
   const T = { ok: '✓ Las tallas coinciden', dif: 'Las tallas no coinciden', falta: 'El catálogo no trae la talla', cero: `En CAT ninguna talla tiene ${Sir.MIN} pares o más`, no: 'No está en el SIR, canal CAT', na: 'Este artículo no usa la matriz de tallas' };
   box.innerHTML = l.map((r, i) => {
     const s = r.sizes || [], sum = k => s.reduce((n, x) => n + Math.max(0, x[k]), 0), cls = x => r.miss.includes(x[0]) ? ' miss' : x[1] < Sir.MIN ? ' off' : '';
@@ -353,6 +354,15 @@ function drawSir(a) {
     ${Sir.bad(r) || r.can && r.can.length ? `<div class="row">${r.sir && r.cat !== r.sir ? `<button type="button" data-z="cam" data-i="${i}" aria-pressed="false">${r.cat ? 'Cambiar a' : 'Poner'} ${r.sir}</button>` : ''}${r.can.length ? `<button type="button" data-z="rep" data-i="${i}" aria-pressed="false">Reponer ${r.can.join(', ')} desde RET</button>` : ''}${r.st === 'cero' ? `<button type="button" data-z="sin" data-i="${i}" aria-pressed="false">Anotar sin stock</button>` : ''}</div>` : ''}</div>`;
   }).join('') + `<p class="zn">Pares del SIR ${week()}. Una talla cuenta con ${Sir.MIN} pares o más. RET no incluye CAT.</p>` + (sir.r ? '' : '<button type="button" data-z="load">Vuelve a cargar el SIR para ver también RET</button>');
 }
+// Resumen para decidir: suma los pares de CAT y RET del artículo y dice qué se ve en el SIR. La decisión la marca la persona.
+function drawWhy(a) {
+  const l = Sir.check(sir, a).filter(r => r.st !== 'na'), b = $('nV'); b.hidden = !l.length; if (b.hidden) return b.innerHTML = '';
+  const sum = k => l.reduce((n, r) => n + r.sizes.reduce((m, x) => m + Math.max(0, x[k]), 0), 0), all = k => [...new Set(l.flatMap(r => r[k]))].sort((x, y) => x - y), can = all('can'), miss = all('miss'), none = l.every(r => r.st === 'no' || r.st === 'cero');
+  const t = can.length ? `Se puede${can.length > 1 ? 'n' : ''} reforzar ${plural(can)}: ${can.length > 1 ? 'faltan' : 'falta'} en CAT y RET tiene.${miss.length > can.length ? ' Otras tallas faltan en los dos.' : ''}` :
+    none ? `CAT no tiene stock suficiente${sir.r ? ' y RET no tiene para reponer' : ''}.` : miss.length ? `En CAT ${miss.length > 1 ? 'faltan' : 'falta'} ${plural(miss)}${sir.r ? ' y RET no tiene para reponer' : ''}.` :
+    l.some(r => !r.cat) ? 'El catálogo no trae la talla: compara con la tabla del SIR.' : 'CAT tiene todas las tallas del catálogo.';
+  b.innerHTML = `<div class="vt"><div><span>Stock CAT</span><b>${num(sum(1))}</b></div><div><span>Stock RET</span><b>${sir.r ? num(sum(2)) : '–'}</b></div></div><p><strong>${t}</strong></p>`;
+}
 // Cada botón escribe la observación y la solución de ese código; si eliges otro botón, reemplaza lo anterior.
 $('nZ').onclick = e => {
   const b = e.target.closest('button'), z = b?.dataset.z; if (z === 'load') return openSir(); if (!z || !cur) return;
@@ -363,6 +373,9 @@ $('nZ').onclick = e => {
   set('nX', was.x, now.x); set('nF', was.f, now.f); auto[r.c] = now;
   b.closest('.row').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', on && x === b));
   if (on) $('fNote').querySelector('[name=tip][value=Tallas]').checked = true;
+  // Reponer desde RET es reforzar: se marca sola si todavía no se decidió, y se quita si se arrepiente.
+  const d = v => $('fNote').querySelector(`[name=dec][value="${v}"]`), rep = !!$('nZ').querySelector('[data-z=rep][aria-pressed=true]');
+  if (rep && d('').checked) { d('ref').checked = true; auto.ref = true; } else if (!rep && auto.ref) { if (d('ref').checked) d('').checked = true; auto.ref = false; }
 };
 function openSir() { $('zF').value = ''; $('zD').hidden = !sir; sumSir(); $('dSir').showModal(); }
 function sumSir() {
@@ -371,7 +384,7 @@ function sumSir() {
   $('zM').textContent = `SIR ${week()} (${sir.name}). En este catálogo: ${n.ok} artículos coinciden, ${n.bad} no coinciden y ${n.no} no están en CAT. ${sir.r ? `En ${n.can} se puede reponer alguna talla desde RET. ` : 'Cárgalo otra vez para ver también RET. '}Para verlos, elige “Tallas distintas al SIR” o “Se puede reponer de RET” en la lista de páginas.`;
 }
 const canSir = a => Sir.check(sir, a).some(r => r.can && r.can.length);
-function setSir(d) { sir = d; d ? mem.set('sir', d) : localStorage.removeItem('sir'); drawSirBtn(); if (cat && pages.length && tab === 'cat') drawPages(); if ($('dNote').open && cur) { auto = {}; drawSir(cur.a); } }
+function setSir(d) { sir = d; d ? mem.set('sir', d) : localStorage.removeItem('sir'); drawSirBtn(); if (cat && pages.length && tab === 'cat') drawPages(); if ($('dNote').open && cur) { auto = {}; drawSir(cur.a); drawWhy(cur.a); } }
 $('bSir').onclick = openSir; $('dSir').oncancel = e => { if (busy) e.preventDefault(); };
 $('zD').onclick = () => { if (busy) return; setSir(null); $('zD').hidden = true; sumSir(); toast('SIR quitado de este equipo'); };
 $('fSir').onsubmit = async e => {
@@ -417,7 +430,7 @@ function openNote(n, a, edit) {
   $('nD').hidden = !a;
   if (a) $('nD').innerHTML = [['Código', a.c], ['Color', a.k], ['Tallas', a.t], ['Precio', a.b], ['Página', n], ['Categoría', (catOf(n) || {}).name]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'Sin dato')}</dd></div>`).join('');
   $('nW').hidden = !(a && a.w); $('nW').textContent = a && a.w ? 'Revisar: ' + a.w + '.' : '';
-  $('oDec').parentElement.hidden = false; auto = {}; drawSir(a); drawThumb(n, a);
+  $('oDec').parentElement.hidden = false; auto = {}; drawSir(a); drawWhy(a); drawThumb(n, a);
   $('nE').hidden = true;
   $('fNote').querySelectorAll('[name=dec]').forEach(r => r.checked = r.value === (edit ? edit.dec || '' : ''));
   $('fNote').querySelectorAll('[name=tip]').forEach(r => r.checked = !!edit && (edit.tip || []).includes(r.value));
@@ -481,7 +494,7 @@ function drawCon() {
   const us = [...new Set(all().map(o => o.who))].sort((a, b) => a.localeCompare(b));
   if (byU && !us.includes(byU)) byU = '';
   const ns = all(), dn = cat.cats.filter(c => doneBy(c.id)).length, s = sorted();
-  $('con').innerHTML = `${write ? `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Artículos marcados como “No entra”: ${ns.filter(o => o.dec === 'no').length}.</p>
+  $('con').innerHTML = `${write ? `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Se quedan: ${ns.filter(o => o.dec === 'si').length}. Se refuerzan: ${ns.filter(o => o.dec === 'ref').length}. No se quedan: ${ns.filter(o => o.dec === 'no').length}.</p>
   ${cat.cats.map(c => { const r = doneBy(c.id), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
     return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}</span><span>${k} obs.</span></div>`; }).join('')}</section>` : `<section><h2>Mis observaciones</h2><p style="margin:8px 0 0">${obsN(s.length)} en ${esc((cat.cats.find(c => c.id === filter) || { name: 'todo el catálogo' }).name)}.</p></section>`}
   <section><div class="row" style="margin-bottom:12px">${owner ? `<button class="main" id="cP"${toFix(s).length ? '' : ' disabled'}>PDF para el editor</button>` : ''}<button class="${owner ? '' : 'main'}" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button>${write ? `<button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>` : ''}${owner && RX ? '<button id="cU">Actualizar</button>' : ''}${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>${owner && RX ? `<p style="margin:0 0 12px">Las observaciones llegan solas a medida que cada persona las escribe.${lastRx ? ' Última comprobación: ' + when(lastRx) + '.' : ''}</p>` : ''}
@@ -545,7 +558,7 @@ function merge(r, k, a) {
 function book(l, info) {
   const wb = XLSX.utils.book_new(), names = new Set();
   const add = (n, l) => {
-    const ws = XLSX.utils.json_to_sheet(l.flatMap(split).map(o => ({ 'Código': o.code || 'Toda la página', 'Categoría': catName(o), 'Error': (o.tip || []).join(', '), 'Observación': o.text || '', 'Cómo solucionarlo': o.fix || '', '¿Entra?': DEC[o.dec] || '', 'Página': o.page, 'Proyecto': o.name, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, 'Encargada': o.who, 'Fecha': when(o.at), ...(info ? {} : { 'Corregido': o.applied ? 'Sí' : 'No' }), 'Ref': o.id })));
+    const ws = XLSX.utils.json_to_sheet(l.flatMap(split).map(o => ({ 'Código': o.code || 'Toda la página', 'Categoría': catName(o), 'Error': (o.tip || []).join(', '), 'Observación': o.text || '', 'Cómo solucionarlo': o.fix || '', '¿Se queda?': DEC[o.dec] || '', 'Página': o.page, 'Proyecto': o.name, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, 'Encargada': o.who, 'Fecha': when(o.at), ...(info ? {} : { 'Corregido': o.applied ? 'Sí' : 'No' }), 'Ref': o.id })));
     ws['!cols'] = [26, 14, 18, 50, 44, 11, 8, 18, 16, 26, 11, 18, 14, 12, 18].map(wch => ({ wch }));
     if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
     let k = n.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28), i = 2; while (names.has(k)) k = k.slice(0, 26) + i++; names.add(k);
@@ -622,7 +635,7 @@ $('fIn').onsubmit = async e => {
         const p = at.page, a = at.a; if (p !== was) moved++;
         const ref = String(r.Ref).replace(/[^a-z0-9]/gi, '').slice(0, 40), id = ref ? (other ? cat.id + ref : ref) : newId();
         const old = notes.find(o => o.id === id), t = String(r.Error).split(',').map(s => s.trim());
-        await db.doc('notes/' + id).set({ cid: cat.id, page: p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: Object.keys(DEC).find(k => DEC[k] === r['¿Entra?']) || '', tip: TIP.filter(x => t.includes(x)), text: merge(r, 'Observación', a).slice(0, 2000), fix: merge(r, 'Cómo solucionarlo', a).slice(0, 1000), who: String(r.Encargada || info.encargada || 'Sin nombre').slice(0, 60), by: null, at: +info.fecha || Date.now(), applied: old ? !!old.applied : false });
+        await db.doc('notes/' + id).set({ cid: cat.id, page: p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: Object.keys(DEC).find(k => DEC[k] === r['¿Se queda?']) || DEC0[r['¿Entra?']] || '', tip: TIP.filter(x => t.includes(x)), text: merge(r, 'Observación', a).slice(0, 2000), fix: merge(r, 'Cómo solucionarlo', a).slice(0, 1000), who: String(r.Encargada || info.encargada || 'Sin nombre').slice(0, 60), by: null, at: +info.fecha || Date.now(), applied: old ? !!old.applied : false });
         n++;
       }
       if (lost.length) bad.push(`${f.name}: no se agregaron ${lost.join(', ')} porque no están en este catálogo`);
