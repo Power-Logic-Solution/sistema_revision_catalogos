@@ -1,5 +1,5 @@
 // Compara las tallas del catálogo con el SIR. El archivo se lee en este navegador y no se envía a ningún lado:
-// solo se guardan el código y los pares por talla del canal CAT.
+// solo se guardan el código y los pares por talla de los canales CAT y RET.
 {
 const MIN = 3;   // una talla cuenta con 3 pares o más, igual que en la hoja TALLAS CONTINUIDAD
 const seq = (at, a, b) => { const m = Array(9).fill(0); for (let i = 0; a + i <= b; i++) m[at + i] = a + i; return m; };
@@ -18,16 +18,17 @@ function job() {
         const ws = wb.Sheets[n];
         for (let h = 0; h < Math.min(ws.length || 0, 15); h++) {
           const row = ws[h] || [], name = []; for (let i = 0; i < row.length; i++) name.push(val(row, i).toUpperCase());
-          const art = name.findIndex(x => x === 'ARTICULO' || x === 'ART'), tam = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => name.indexOf('TAM' + k)), can = name.indexOf('PK_CANAL'), sem = name.indexOf('PK_SEMANA');
+          const art = name.findIndex(x => x === 'ARTICULO' || x === 'ART'), tam = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => name.indexOf('TAM' + k)), can = name.indexOf('PK_CANAL'), sem = name.indexOf('PK_SEMANA'), loc = ['STK_TDA', 'STK_ALM', 'STK_CAM'].map(x => name.indexOf(x));
           if (art < 0 || can < 0 || tam.some(x => x < 0)) continue;
           let week = ''; for (let i = h + 1; i < ws.length; i++) { const w = val(ws[i], sem); if (w > week) week = w; }
-          const a = {}, all = new Set(); why = 'canal';
+          const a = {}, ret = {}, at = {}; why = 'canal';
           for (let i = h + 1; i < ws.length; i++) {
             const r = ws[i]; let c = val(r, art).toUpperCase(); if (!c || val(r, sem) !== week) continue;
-            c = c.padStart(8, '0'); all.add(c); if (val(r, can).toUpperCase() !== 'CAT') continue;
-            const q = a[c] = a[c] || Array(9).fill(0); tam.forEach((x, k) => q[k] += Number(val(r, x)) || 0);
+            c = c.padStart(8, '0'); const ch = val(r, can).toUpperCase(); if (ch !== 'CAT' && ch !== 'RET') continue;
+            if (ch === 'RET') { const w = at[c] = at[c] || [0, 0, 0]; loc.forEach((x, k) => w[k] += Number(val(r, x)) || 0); }
+            const m = ch === 'CAT' ? a : ret, q = m[c] = m[c] || Array(9).fill(0); tam.forEach((x, k) => q[k] += Number(val(r, x)) || 0);
           }
-          if (Object.keys(a).length) return postMessage({ week, a, o: [...all].filter(c => !a[c]) });
+          if (Object.keys(a).length) return postMessage({ week, a, r: ret, w: at });
         }
       }
       postMessage({ bad: why });
@@ -50,11 +51,15 @@ function check(d, a) {
   return cs.map((c, i) => {
     const m = M[c[0]], q = d.a[c], t = ts.length === cs.length ? ts[i] : null, r = { c, cat: t ? t.join('-') : '', st: '' };
     if (!m || c.length !== 8) return { ...r, st: 'na' };
-    if (!q) return { ...r, st: 'no', other: d.o.includes(c) };
-    r.sizes = m.map((s, k) => [s, q[k]]).filter(x => x[0]);
+    const e = d.r && d.r[c], has = x => !!t && x >= t[0] && x <= t[1];
+    r.in = has; r.where = e ? d.w[c] : null; r.miss = []; r.can = [];
+    // Cada talla: pares en CAT y pares en RET.
+    r.sizes = q || e ? m.map((s, k) => [s, q ? q[k] : 0, e ? e[k] : 0]).filter(x => x[0]) : [];
+    r.miss = r.sizes.filter(x => has(x[0]) && x[1] < MIN).map(x => x[0]); r.can = r.sizes.filter(x => r.miss.includes(x[0]) && x[2] >= MIN).map(x => x[0]);
+    if (!q) return { ...r, st: 'no' };
     const l = r.sizes.filter(x => x[1] >= MIN).map(x => x[0]);
     if (!l.length) return { ...r, st: 'cero' };
-    r.sir = l[0] + '-' + l[l.length - 1]; r.gap = r.sizes.filter(x => x[0] > l[0] && x[0] < l[l.length - 1] && x[1] < MIN).map(x => x[0]);
+    r.sir = l[0] + '-' + l[l.length - 1]; 
     return { ...r, st: !t ? 'falta' : r.cat === r.sir ? 'ok' : 'dif' };
   });
 }

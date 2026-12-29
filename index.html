@@ -19,7 +19,7 @@ button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:16px}
 label{display:block;font-weight:600;font-size:14px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
-.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+.wrap{max-width:1520px;margin:auto;padding-inline:16px}
 .top{background:var(--nav);color:#fff;position:sticky;top:0;z-index:8}
 .top .wrap{display:flex;gap:6px 14px;align-items:center;min-height:60px}
 .top h1{font-size:18px;font-weight:800;line-height:1.1}
@@ -73,8 +73,15 @@ dialog form,dialog .in{padding:20px;display:grid;gap:14px}
 dialog h2{font-size:24px;font-weight:800;line-height:1.15}
 .data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;background:var(--bg);padding:12px;border-radius:6px;margin:0}
 .data dt{font-size:13px;color:var(--mute)}.data dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-#nZ{display:grid;gap:10px;justify-items:start}#nZ[hidden]{display:none}.z{width:100%;border:1px solid var(--line);border-left-width:6px;border-radius:6px;padding:10px 12px}.z.si{border-left-color:var(--ok)}.z.si strong{color:var(--ok)}.z.no{border-left-color:var(--red)}.z.no strong{color:var(--redtx)}.z p{margin:4px 0 0}
-.zs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}.zs span{display:grid;background:var(--soft);border-radius:4px;padding:4px 0}.zs i{font-style:normal;font-size:14px}.zs .off{opacity:.65;background:none;outline:1px dashed var(--line)}.zn{font-size:14px;color:var(--mute);margin:0}
+#nZ{display:grid;gap:10px}#nZ[hidden]{display:none}#nZ>button{justify-self:start}.z{border:1px solid var(--line);border-left-width:6px;border-radius:6px;padding:12px;display:grid;gap:8px}.z.si{border-left-color:var(--ok)}.z.si .zh strong{color:var(--ok)}.z.no{border-left-color:var(--red)}.z.no .zh strong{color:var(--redtx)}.z p,.zn{margin:0}.zn{font-size:14px;color:var(--mute)}.zg{color:var(--ok)}
+.zh{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between}.zh strong{font-size:17px}.zh span{font-weight:600}.z [aria-pressed=true]{background:var(--act);border-color:var(--act);color:#fff}
+.zt{overflow-x:auto}.zt table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;background:none;font-variant-numeric:tabular-nums}.zt thead{display:table-header-group}.zt tr{display:table-row;padding:0;margin:0;border:0;background:none}
+.zt th,.zt td{display:table-cell;white-space:nowrap;overflow-wrap:normal;padding:6px 2px;text-align:center;border:0;font-size:15px;border-radius:4px}.zt td::before{content:none}.zt th:first-child{text-align:left;width:3.2em}.zt thead th{font-weight:600;color:var(--mute)}.zt thead .in{color:var(--ink);font-weight:800;box-shadow:inset 0 -3px var(--act)}.zt td{background:var(--soft)}
+.zt td.off{background:none;color:var(--mute)}.zt td.miss{background:var(--red);color:#fff;font-weight:700}.zt td.can{background:#14713f;color:#fff;font-weight:700}
+#dNote.wide{width:min(1360px,calc(100vw - 24px))}.nH{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.nH .row{align-items:center}.nH #nQ[hidden]{display:none}#nC{font-weight:600;min-width:5.5em;text-align:center}
+.nG,.nA,.nB{display:grid;gap:14px;align-content:start;min-width:0}.nP{display:none}@media(max-width:600px){#nQ{width:100%;justify-content:space-between;flex-wrap:nowrap}}
+@media(min-width:900px){.wide .nG{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:24px}.wide .nB,.wide .nP{position:sticky;top:20px;align-self:start}.wide .data{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1200px){.wide .nG{grid-template-columns:260px minmax(0,1.35fr) minmax(320px,1fr)}.wide .nP:not([hidden]){display:block}.nP div{position:relative;overflow:hidden;border-radius:6px}.nP img{width:100%;height:100%;display:block}.nP i{position:absolute;border:3px solid #c8102e;border-radius:4px}}
 .hot.sz{border:3px solid #8a3ffc;background:rgba(138,63,252,.12)}
 .alert{color:var(--redtx);font-weight:600;font-size:15px}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:14px;padding:0 0 6px}
@@ -158,7 +165,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
     <div class="chips" id="chips"></div>
     <div class="row find">
       <input id="q" type="search" placeholder="Código, nombre o página" aria-label="Buscar código, nombre o página">
-      <select id="solo" aria-label="Mostrar"><option value="">Todas las páginas</option><option value="obs">Con observaciones</option><option value="warn">Con datos por revisar</option><option value="sir" id="oSir" hidden>Tallas distintas al SIR</option></select>
+      <select id="solo" aria-label="Mostrar"><option value="">Todas las páginas</option><option value="obs">Con observaciones</option><option value="warn">Con datos por revisar</option><option value="sir" id="oSir" hidden>Tallas distintas al SIR</option><option value="ret" id="oRet" hidden>Se puede reponer de RET</option></select>
     </div>
   </div></div>
   <div id="pn" role="group" aria-label="Moverse por las páginas" hidden><button data-pn="-1" aria-label="Página anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><label><span class="t">Página</span><input id="pg" type="number" min="1" inputmode="numeric" aria-label="Ir a la página"><span id="pt"></span></label><button data-pn="1" aria-label="Página siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button data-pn="obs" id="pO">Siguiente observada</button></div>
@@ -172,14 +179,15 @@ progress{width:100%;height:14px;accent-color:var(--act)}
 <main class="wrap" id="empty"><div class="none"><h2 id="eT">Abriendo el catálogo…</h2><p id="eP"></p><button class="main" id="bNew2" hidden>Cargar catálogo en PDF</button></div></main>
 
 <dialog id="dNote"><form id="fNote">
-  <h2 id="nT"></h2><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p><section id="nZ" aria-label="Tallas según el SIR" hidden></section>
-  <div id="nOld"></div>
-  <fieldset><legend>¿Entra en el catálogo?</legend><div class="opt" id="oDec"></div></fieldset>
+  <div class="nH"><h2 id="nT"></h2><div class="row" id="nQ"><button type="button" id="nPr">Anterior</button><span id="nC"></span><button type="button" id="nNx">Siguiente</button></div></div>
+  <div class="nG"><div class="nP" id="nP" hidden></div><div class="nA"><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p><section id="nZ" aria-label="Tallas según el SIR" hidden></section>
+  <div id="nOld"></div></div>
+  <div class="nB"><fieldset><legend>¿Entra en el catálogo?</legend><div class="opt" id="oDec"></div></fieldset>
   <fieldset><legend>¿Dónde está el error?</legend><div class="opt" id="oTip"></div></fieldset>
   <label>Observación<textarea id="nX" rows="4" maxlength="2000" placeholder="Por ejemplo: el precio está mal."></textarea></label>
   <label>¿Cómo se soluciona?<textarea id="nF" rows="2" maxlength="1000" placeholder="Por ejemplo: cambiar el precio a 379 Bs."></textarea></label>
-  <p class="alert" id="nE" hidden></p>
-  <div class="end"><button type="button" data-x>Cerrar</button><button class="main" id="nS">Guardar observación</button></div>
+  <p class="alert" id="nE" role="alert" hidden></p></div></div>
+  <div class="end"><button type="button" data-x>Cerrar</button><button id="nS">Guardar observación</button><button class="main" id="nG" value="next">Guardar y siguiente</button></div>
 </form></dialog>
 
 <dialog id="dUp"><form id="fUp">
@@ -217,7 +225,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=1"></script><script src="sir.js?v=1"></script>
+<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=1"></script><script src="sir.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -277,7 +285,7 @@ function visible() {
     if (filter && (!c || c.id !== filter)) return false;
     if (solo === 'obs' && !ns.some(o => o.page === n)) return false;
     if (solo === 'warn' && !p.i.some(a => a.w)) return false;
-    if (solo === 'sir' && !p.i.some(badSir)) return false;
+    if (solo === 'sir' && !p.i.some(badSir) || solo === 'ret' && !p.i.some(canSir)) return false;
     return !q || String(n) === q || p.i.some(a => hit(a, q));
   });
 }
@@ -289,7 +297,7 @@ function drawPages() {
     return `<figure id="p${n}" data-n="${n}"><figcaption><span>${pageName(n)}${c ? ', ' + esc(c.name) : ''}</span><button data-page="${n}">Observación de la página</button></figcaption>
     <div class="pg" style="aspect-ratio:1/${+p.a || 1.45}"><img loading="lazy" alt="${pageName(n)}" src="${esc(p.u)}">${p.i.map((a, j) => {
       const [x, y, w, h] = a.r.map(Number), X = Math.max(0, x - .012), Y = Math.max(0, y - .008);
-      return `<button class="hot${a.w ? ' warn' : ''}${$('solo').value === 'sir' && badSir(a) ? ' sz' : ''}${q && hit(a, q) ? ' hit' : ''}" data-n="${n}" data-i="${j}" style="left:${X * 100}%;top:${Y * 100}%;width:${Math.min(1 - X, w + .024) * 100}%;height:${Math.min(1 - Y, h + .016) * 100}%" aria-label="${esc(a.p + ' ' + a.c)}" title="${esc(a.w ? 'Revisar: ' + a.w : a.p + ' ' + a.c)}"></button>`;
+      return `<button class="hot${a.w ? ' warn' : ''}${$('solo').value === 'sir' && badSir(a) || $('solo').value === 'ret' && canSir(a) ? ' sz' : ''}${q && hit(a, q) ? ' hit' : ''}" data-n="${n}" data-i="${j}" style="left:${X * 100}%;top:${Y * 100}%;width:${Math.min(1 - X, w + .024) * 100}%;height:${Math.min(1 - Y, h + .016) * 100}%" aria-label="${esc(a.p + ' ' + a.c)}" title="${esc(a.w ? 'Revisar: ' + a.w : a.p + ' ' + a.c)}"></button>`;
     }).join('')}</div></figure>`;
   }).join('') || '<p style="padding:40px 0">No hay páginas con ese filtro.</p>';
   marks(); drawPn();
@@ -325,32 +333,45 @@ function drawMe() {
 }
 
 /* ---------- Tallas del SIR ---------- */
-let sir = mem.get('sir', null);
+let sir = mem.get('sir', null), auto = {};
 const badSir = a => Sir.check(sir, a).some(Sir.bad), week = () => sir && sir.week ? 'semana ' + sir.week.slice(-2) : 'cargado';
-function drawSirBtn() { $('bSir').textContent = sir ? `SIR ${week()}` : 'Cargar SIR'; $('oSir').hidden = $('oSir').disabled = !sir; if (!sir && $('solo').value === 'sir') $('solo').value = ''; }
+const num = n => Number(n || 0).toLocaleString('es-BO'), plural = l => (l.length > 1 ? 'las tallas ' : 'la talla ') + l.join(', ').replace(/, (\d+)$/, ' y $1');
+function drawSirBtn() { $('bSir').textContent = sir ? `SIR ${week()}` : 'Cargar SIR'; $('oSir').hidden = $('oSir').disabled = !sir; $('oRet').hidden = $('oRet').disabled = !sir || !sir.r; if ($('solo').selectedOptions[0]?.disabled) $('solo').value = ''; }
 function drawSir(a) {
   const l = Sir.check(sir, a), box = $('nZ'); box.hidden = !a || !!sir && !l.length; if (box.hidden) return;
-  if (!sir) { box.innerHTML = '<button type="button" data-z="load">Cargar SIR para comparar las tallas</button>'; return; }
-  const T = { ok: '✓ Las tallas coinciden', dif: 'Las tallas no coinciden', falta: 'El catálogo no trae la talla', cero: `Ninguna talla tiene ${Sir.MIN} pares o más`, no: 'No está en el SIR, canal CAT', na: 'Este artículo no usa la matriz de tallas' };
-  box.innerHTML = l.map(r => `<div class="z ${r.st === 'ok' ? 'si' : Sir.bad(r) ? 'no' : ''}"><strong>${T[r.st]}</strong>${l.length > 1 ? ` <span>${esc(r.c)}</span>` : ''}
-    ${r.st === 'na' ? '' : `<p>Catálogo: <b>${esc(r.cat || 'sin dato')}</b>. SIR: <b>${esc(r.sir || (r.st === 'no' ? r.other ? 'solo en otros canales' : 'sin dato' : 'sin tallas'))}</b>.${r.gap && r.gap.length ? ` En medio falta stock de ${r.gap.join(', ')}.` : ''}</p>`}
-    ${r.sizes ? `<div class="zs" role="table" aria-label="Pares por talla">${r.sizes.map(([s, q]) => `<span role="row" class="${q >= Sir.MIN ? '' : 'off'}"><b role="rowheader">${s}</b><i role="cell">${q}</i></span>`).join('')}</div>` : ''}</div>`).join('') +
-    `<p class="zn">Pares por talla del SIR ${week()}, canal CAT. Una talla cuenta con ${Sir.MIN} pares o más.</p>` + (l.some(Sir.bad) ? '<button type="button" data-z="note">Anotar en la observación</button>' : '');
+  if (!sir) { box.innerHTML = '<p class="zn">Carga el SIR de la semana para ver aquí el stock de CAT y RET por talla.</p><button type="button" class="main" data-z="load">Cargar SIR</button>'; return; }
+  const T = { ok: '✓ Las tallas coinciden', dif: 'Las tallas no coinciden', falta: 'El catálogo no trae la talla', cero: `En CAT ninguna talla tiene ${Sir.MIN} pares o más`, no: 'No está en el SIR, canal CAT', na: 'Este artículo no usa la matriz de tallas' };
+  box.innerHTML = l.map((r, i) => {
+    const s = r.sizes || [], sum = k => s.reduce((n, x) => n + Math.max(0, x[k]), 0), cls = x => r.miss.includes(x[0]) ? ' miss' : x[1] < Sir.MIN ? ' off' : '';
+    return `<div class="z ${r.st === 'ok' ? 'si' : Sir.bad(r) ? 'no' : ''}"><div class="zh"><strong>${T[r.st]}</strong>${l.length > 1 ? `<span>${esc(r.c)}</span>` : ''}</div>
+    ${r.st === 'na' ? '' : `<p>Catálogo: <b>${esc(r.cat || 'sin dato')}</b>. SIR (CAT): <b>${esc(r.sir || (r.st === 'no' ? 'no está' : 'sin tallas'))}</b>.</p>`}
+    ${s.length ? `<div class="zt" tabindex="0" role="group" aria-label="Pares por talla"><table style="min-width:${s.length * 44 + 110}px"><thead><tr><th scope="col">Talla</th>${s.map(x => `<th scope="col" class="${r.in(x[0]) ? 'in' : ''}">${x[0]}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>
+      <tr><th scope="row">CAT</th>${s.map(x => `<td class="${cls(x)}">${num(x[1])}</td>`).join('')}<td><b>${num(sum(1))}</b></td></tr>
+      ${sir.r ? `<tr><th scope="row">RET</th>${s.map(x => `<td class="${r.can.includes(x[0]) ? ' can' : x[2] < Sir.MIN ? ' off' : ''}">${num(x[2])}</td>`).join('')}<td><b>${num(sum(2))}</b></td></tr>` : ''}</tbody></table></div>` : ''}
+    ${r.miss && r.miss.length ? `<p>En CAT falta${r.miss.length > 1 ? 'n' : ''} ${plural(r.miss)}. ${!sir.r ? '' : r.can.length ? `<b class="zg">Se puede reponer ${plural(r.can)} desde RET.</b>` : 'RET tampoco tiene.'}</p>` : ''}
+    ${r.where ? `<p class="zn">RET: ${num(r.where[0])} pares en tiendas, ${num(r.where[1])} en almacén y ${num(r.where[2])} en camino.</p>` : ''}
+    ${Sir.bad(r) || r.can && r.can.length ? `<div class="row">${r.sir && r.cat !== r.sir ? `<button type="button" data-z="cam" data-i="${i}" aria-pressed="false">${r.cat ? 'Cambiar a' : 'Poner'} ${r.sir}</button>` : ''}${r.can.length ? `<button type="button" data-z="rep" data-i="${i}" aria-pressed="false">Reponer ${r.can.join(', ')} desde RET</button>` : ''}${r.st === 'cero' ? `<button type="button" data-z="sin" data-i="${i}" aria-pressed="false">Anotar sin stock</button>` : ''}</div>` : ''}</div>`;
+  }).join('') + `<p class="zn">Pares del SIR ${week()}. Una talla cuenta con ${Sir.MIN} pares o más. RET no incluye CAT.</p>` + (sir.r ? '' : '<button type="button" data-z="load">Vuelve a cargar el SIR para ver también RET</button>');
 }
+// Cada botón escribe la observación y la solución de ese código; si eliges otro botón, reemplaza lo anterior.
 $('nZ').onclick = e => {
-  const z = e.target.closest('button')?.dataset.z; if (z === 'load') return openSir(); if (z !== 'note' || !cur) return;
-  const l = Sir.check(sir, cur.a).filter(Sir.bad), many = cur.code.includes('/'), add = (i, s) => { if (s && !$(i).value.includes(s)) $(i).value = [$(i).value.trim(), s].filter(Boolean).join('\n'); };
-  add('nX', l.map(r => (many ? r.c + ': ' : '') + (r.st === 'dif' ? `el catálogo dice tallas ${r.cat} y el SIR ${r.sir}` : r.st === 'falta' ? `falta la talla, el SIR dice ${r.sir}` : 'en el SIR no hay tallas con stock suficiente')).join('\n'));
-  add('nF', l.filter(r => r.sir).map(r => (many ? r.c + ': ' : '') + `${r.cat ? 'cambiar a' : 'poner'} tallas ${r.sir} EUR`).join('\n'));
-  $('fNote').querySelector('[name=tip][value=Tallas]').checked = true; $('nX').focus();
+  const b = e.target.closest('button'), z = b?.dataset.z; if (z === 'load') return openSir(); if (!z || !cur) return;
+  const l = Sir.check(sir, cur.a), r = l[b.dataset.i], pre = l.length > 1 ? r.c + ': ' : '', on = b.getAttribute('aria-pressed') !== 'true';
+  const set = (id, was, now) => { const t = $(id).value.split('\n').filter(x => x.trim() && x !== was); if (now) t.push(now); $(id).value = t.join('\n'); }, was = auto[r.c] || {};
+  const now = !on ? {} : z === 'cam' ? { x: pre + (r.cat ? `el catálogo dice tallas ${r.cat} y el SIR ${r.sir}` : `falta la talla, el SIR dice ${r.sir}`), f: pre + `${r.cat ? 'cambiar a' : 'poner'} tallas ${r.sir} EUR` } :
+    z === 'rep' ? { x: pre + `en CAT falta stock de ${plural(r.miss)}`, f: pre + `reponer ${plural(r.can)} desde RET` } : { x: pre + 'en CAT no hay tallas con stock suficiente', f: '' };
+  set('nX', was.x, now.x); set('nF', was.f, now.f); auto[r.c] = now;
+  b.closest('.row').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', on && x === b));
+  if (on) $('fNote').querySelector('[name=tip][value=Tallas]').checked = true;
 };
 function openSir() { $('zF').value = ''; $('zD').hidden = !sir; sumSir(); $('dSir').showModal(); }
 function sumSir() {
   if (!sir) return $('zM').textContent = '';
-  const n = { ok: 0, bad: 0, no: 0 }; pages.forEach(p => p.i.forEach(a => { const l = Sir.check(sir, a); if (l.some(Sir.bad)) n.bad++; else if (l.some(r => r.st === 'no')) n.no++; else if (l.some(r => r.st === 'ok')) n.ok++; }));
-  $('zM').textContent = `SIR ${week()} (${sir.name}). En este catálogo: ${n.ok} artículos coinciden, ${n.bad} no coinciden y ${n.no} no están en el SIR. Para verlos, elige “Tallas distintas al SIR” en la lista de páginas.`;
+  const n = { ok: 0, bad: 0, no: 0, can: 0 }; pages.forEach(p => p.i.forEach(a => { const l = Sir.check(sir, a); if (l.some(Sir.bad)) n.bad++; else if (l.some(r => r.st === 'no')) n.no++; else if (l.some(r => r.st === 'ok')) n.ok++; if (l.some(r => r.can && r.can.length)) n.can++; }));
+  $('zM').textContent = `SIR ${week()} (${sir.name}). En este catálogo: ${n.ok} artículos coinciden, ${n.bad} no coinciden y ${n.no} no están en CAT. ${sir.r ? `En ${n.can} se puede reponer alguna talla desde RET. ` : 'Cárgalo otra vez para ver también RET. '}Para verlos, elige “Tallas distintas al SIR” o “Se puede reponer de RET” en la lista de páginas.`;
 }
-function setSir(d) { sir = d; d ? mem.set('sir', d) : localStorage.removeItem('sir'); drawSirBtn(); if (cat && pages.length && tab === 'cat') drawPages(); if ($('dNote').open && cur) drawSir(cur.a); }
+const canSir = a => Sir.check(sir, a).some(r => r.can && r.can.length);
+function setSir(d) { sir = d; d ? mem.set('sir', d) : localStorage.removeItem('sir'); drawSirBtn(); if (cat && pages.length && tab === 'cat') drawPages(); if ($('dNote').open && cur) { auto = {}; drawSir(cur.a); } }
 $('bSir').onclick = openSir; $('dSir').oncancel = e => { if (busy) e.preventDefault(); };
 $('zD').onclick = () => { if (busy) return; setSir(null); $('zD').hidden = true; sumSir(); toast('SIR quitado de este equipo'); };
 $('fSir').onsubmit = async e => {
@@ -363,6 +384,32 @@ $('fSir').onsubmit = async e => {
 };
 drawSirBtn();
 
+/* ---------- Pasar de un artículo a otro ---------- */
+// Recorre lo mismo que se ve en pantalla: categoría, búsqueda y lista elegida.
+function queue() {
+  const s = $('solo').value, q = $('q').value.trim().toLowerCase();
+  return visible().flatMap(n => pages[n - 1].i.map(a => [n, a])).filter(([n, a]) => s === 'sir' ? badSir(a) : s === 'ret' ? canSir(a) : s === 'warn' ? a.w : !q || String(n) === q || hit(a, q));
+}
+const sig = () => JSON.stringify([$('nX').value.trim(), $('nF').value.trim(), [...$('fNote').querySelectorAll(':checked')].map(x => x.value)]);
+let clean0 = '', walked = false;
+function drawStep() {
+  const l = queue(), i = l.findIndex(x => x[1] === cur.a); $('nQ').hidden = !cur.a || i < 0; clean0 = sig();
+  $('nC').textContent = `${i + 1} de ${l.length}`; $('nPr').disabled = i < 1; $('nNx').disabled = i >= l.length - 1; $('nG').hidden = !cur.a || i < 0 || i >= l.length - 1;
+}
+function step(d, saved) {
+  if (busy) return;
+  if (!saved && sig() !== clean0) { $('nE').textContent = 'Guarda la observación o bórrala antes de pasar a otro artículo.'; $('nE').hidden = false; $('nE').scrollIntoView({ block: 'nearest' }); return; }
+  const l = queue(), x = l[l.findIndex(x => x[1] === cur.a) + d]; if (!x) return;
+  walked = true; openNote(x[0], x[1]); $('dNote').scrollTop = 0; $('fNote').querySelectorAll('.nA,.nB').forEach(e => e.scrollTop = 0);
+}
+$('nPr').onclick = () => step(-1); $('nNx').onclick = () => step(1);
+$('dNote').addEventListener('close', () => { if (walked && cur && tab === 'cat') document.getElementById('p' + cur.n)?.scrollIntoView(); walked = false; });
+function drawThumb(n, a) {
+  const p = pages[n - 1], b = $('nP'); $('dNote').classList.toggle('wide', !!a); b.hidden = !a; if (!a) return;
+  const [x, y, w, h] = a.r.map(Number);
+  b.innerHTML = `<div style="aspect-ratio:1/${+p.a || 1.45}"><img alt="Página ${n} del catálogo" src="${esc(p.u)}"><i style="left:${(x - .012) * 100}%;top:${(y - .008) * 100}%;width:${(w + .024) * 100}%;height:${(h + .016) * 100}%"></i></div>`;
+}
+
 /* ---------- Observación ---------- */
 function openNote(n, a, edit) {
   cur = { n, code: a ? a.c : '', a: a || null, edit: edit ? edit.id : null };
@@ -370,13 +417,13 @@ function openNote(n, a, edit) {
   $('nD').hidden = !a;
   if (a) $('nD').innerHTML = [['Código', a.c], ['Color', a.k], ['Tallas', a.t], ['Precio', a.b], ['Página', n], ['Categoría', (catOf(n) || {}).name]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'Sin dato')}</dd></div>`).join('');
   $('nW').hidden = !(a && a.w); $('nW').textContent = a && a.w ? 'Revisar: ' + a.w + '.' : '';
-  $('oDec').parentElement.hidden = false; drawSir(a);
+  $('oDec').parentElement.hidden = false; auto = {}; drawSir(a); drawThumb(n, a);
   $('nE').hidden = true;
   $('fNote').querySelectorAll('[name=dec]').forEach(r => r.checked = r.value === (edit ? edit.dec || '' : ''));
   $('fNote').querySelectorAll('[name=tip]').forEach(r => r.checked = !!edit && (edit.tip || []).includes(r.value));
   $('nX').value = edit ? edit.text || '' : ''; $('nF').value = edit ? edit.fix || '' : '';
   $('nS').textContent = edit ? 'Guardar cambios' : 'Guardar observación';
-  drawOld();
+  drawOld(); drawStep();
   if (!$('dNote').open) $('dNote').showModal();
 }
 const isMine = o => owner || o.local || (uid && o.by === uid);
@@ -405,13 +452,14 @@ $('fNote').onsubmit = async e => {
   const bad = !$('who').value.trim() ? 'Escribe primero tu nombre arriba, en “Tu nombre”.' : !dec && !tip.length && !text && !fix ? 'Marca una opción o escribe la observación.' : '';
   if (bad) { $('nE').textContent = bad; $('nE').hidden = false; return; }
   const old = cur.edit && all().find(o => o.id === cur.edit), a = cur.a || {};
-  busy = true; $('nS').disabled = true;
+  const next = e.submitter?.value === 'next'; let ok = false;
+  busy = true; $('nS').disabled = $('nG').disabled = true;
   try {
     await saveNote({ cid: cat.id, page: cur.n, code: cur.code, name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec, tip, text, fix,
       who: old ? old.who : $('who').value.trim(), by: old ? old.by || null : uid, at: old ? old.at : Date.now(), applied: old ? !!old.applied : false, ...(old && old.dev ? { dev: old.dev, mod: true } : {}) }, cur.edit || newId());
-    $('dNote').close(); toast(owner || !RX ? 'Observación guardada' : 'Observación guardada. Se envía sola.');
+    ok = true; if (!next) $('dNote').close(); toast(owner || !RX ? 'Observación guardada' : 'Observación guardada. Se envía sola.');
   } catch (x) { $('nE').textContent = err(x); $('nE').hidden = false; }
-  busy = false; $('nS').disabled = false;
+  busy = false; $('nS').disabled = $('nG').disabled = false; if (ok && next) step(1, true);
 };
 $('nOld').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
