@@ -73,6 +73,9 @@ dialog form,dialog .in{padding:20px;display:grid;gap:14px}
 dialog h2{font-size:24px;font-weight:800;line-height:1.15}
 .data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;background:var(--bg);padding:12px;border-radius:6px;margin:0}
 .data dt{font-size:13px;color:var(--mute)}.data dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#nZ{display:grid;gap:10px;justify-items:start}#nZ[hidden]{display:none}.z{width:100%;border:1px solid var(--line);border-left-width:6px;border-radius:6px;padding:10px 12px}.z.si{border-left-color:var(--ok)}.z.si strong{color:var(--ok)}.z.no{border-left-color:var(--red)}.z.no strong{color:var(--redtx)}.z p{margin:4px 0 0}
+.zs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}.zs span{display:grid;background:var(--soft);border-radius:4px;padding:4px 0}.zs i{font-style:normal;font-size:14px}.zs .off{opacity:.65;background:none;outline:1px dashed var(--line)}.zn{font-size:14px;color:var(--mute);margin:0}
+.hot.sz{border:3px solid #8a3ffc;background:rgba(138,63,252,.12)}
 .alert{color:var(--redtx);font-weight:600;font-size:15px}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:14px;padding:0 0 6px}
 .opt{display:flex;flex-wrap:wrap;gap:6px}
@@ -148,14 +151,14 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <section class="me" id="me"><div class="wrap">
     <p id="meT"></p><input id="who" type="hidden"><select id="mine" hidden></select>
     <p id="meMsg"></p>
-    <div class="acts"><button class="fin" id="bDone">Terminé mi revisión</button><button id="bXl">Descargar mi Excel</button><button id="bPdf" hidden>PDF para el editor</button></div>
+    <div class="acts"><button class="fin" id="bDone">Terminé mi revisión</button><button id="bXl">Descargar mi Excel</button><button id="bPdf" hidden>PDF para el editor</button><button id="bSir">Cargar SIR</button></div>
     <div role="tablist" class="tabs"><button role="tab" id="tCat" aria-selected="true">Catálogo</button><button role="tab" id="tCon" aria-selected="false">Consolidado</button></div>
   </div></section>
   <div class="bar" id="bar"><div class="wrap">
     <div class="chips" id="chips"></div>
     <div class="row find">
       <input id="q" type="search" placeholder="Código, nombre o página" aria-label="Buscar código, nombre o página">
-      <select id="solo" aria-label="Mostrar"><option value="">Todas las páginas</option><option value="obs">Con observaciones</option><option value="warn">Con datos por revisar</option></select>
+      <select id="solo" aria-label="Mostrar"><option value="">Todas las páginas</option><option value="obs">Con observaciones</option><option value="warn">Con datos por revisar</option><option value="sir" id="oSir" hidden>Tallas distintas al SIR</option></select>
     </div>
   </div></div>
   <div id="pn" role="group" aria-label="Moverse por las páginas" hidden><button data-pn="-1" aria-label="Página anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><label><span class="t">Página</span><input id="pg" type="number" min="1" inputmode="numeric" aria-label="Ir a la página"><span id="pt"></span></label><button data-pn="1" aria-label="Página siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button data-pn="obs" id="pO">Siguiente observada</button></div>
@@ -169,7 +172,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
 <main class="wrap" id="empty"><div class="none"><h2 id="eT">Abriendo el catálogo…</h2><p id="eP"></p><button class="main" id="bNew2" hidden>Cargar catálogo en PDF</button></div></main>
 
 <dialog id="dNote"><form id="fNote">
-  <h2 id="nT"></h2><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p>
+  <h2 id="nT"></h2><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p><section id="nZ" aria-label="Tallas según el SIR" hidden></section>
   <div id="nOld"></div>
   <fieldset><legend>¿Entra en el catálogo?</legend><div class="opt" id="oDec"></div></fieldset>
   <fieldset><legend>¿Dónde está el error?</legend><div class="opt" id="oTip"></div></fieldset>
@@ -202,6 +205,10 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <p class="alert" id="gE" role="alert" hidden></p>
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main" id="gS">Guardar</button></div></form></dialog>
 
+<dialog id="dSir"><form id="fSir"><h2>Comparar tallas con el SIR</h2><p>Elige el Excel del SIR de la semana. Se lee solo en este equipo: no se publica ni se envía.</p>
+  <label>Archivo del SIR<input id="zF" type="file" accept=".xlsx,.xlsb,.xlsm"></label><p id="zM" role="status"></p>
+  <div class="end"><button type="button" id="zD" style="margin-right:auto" hidden>Quitar SIR</button><button type="button" data-x>Cerrar</button><button class="main" id="zS">Cargar</button></div></form></dialog>
+
 <dialog id="dSend"><div class="in"><h2 id="wT"></h2><p id="wP"></p><textarea id="wX" rows="8" aria-label="Mensaje"></textarea>
   <div class="end"><button type="button" data-x>Cerrar</button><button type="button" id="wC">Copiar</button><button type="button" id="wS" hidden>Compartir Excel</button><a class="btn main" id="wA" target="_blank" rel="noopener">Abrir WhatsApp</a></div></div></dialog>
 
@@ -210,7 +217,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=1"></script>
+<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=1"></script><script src="sir.js?v=1"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -270,6 +277,7 @@ function visible() {
     if (filter && (!c || c.id !== filter)) return false;
     if (solo === 'obs' && !ns.some(o => o.page === n)) return false;
     if (solo === 'warn' && !p.i.some(a => a.w)) return false;
+    if (solo === 'sir' && !p.i.some(badSir)) return false;
     return !q || String(n) === q || p.i.some(a => hit(a, q));
   });
 }
@@ -281,7 +289,7 @@ function drawPages() {
     return `<figure id="p${n}" data-n="${n}"><figcaption><span>${pageName(n)}${c ? ', ' + esc(c.name) : ''}</span><button data-page="${n}">Observación de la página</button></figcaption>
     <div class="pg" style="aspect-ratio:1/${+p.a || 1.45}"><img loading="lazy" alt="${pageName(n)}" src="${esc(p.u)}">${p.i.map((a, j) => {
       const [x, y, w, h] = a.r.map(Number), X = Math.max(0, x - .012), Y = Math.max(0, y - .008);
-      return `<button class="hot${a.w ? ' warn' : ''}${q && hit(a, q) ? ' hit' : ''}" data-n="${n}" data-i="${j}" style="left:${X * 100}%;top:${Y * 100}%;width:${Math.min(1 - X, w + .024) * 100}%;height:${Math.min(1 - Y, h + .016) * 100}%" aria-label="${esc(a.p + ' ' + a.c)}" title="${esc(a.w ? 'Revisar: ' + a.w : a.p + ' ' + a.c)}"></button>`;
+      return `<button class="hot${a.w ? ' warn' : ''}${$('solo').value === 'sir' && badSir(a) ? ' sz' : ''}${q && hit(a, q) ? ' hit' : ''}" data-n="${n}" data-i="${j}" style="left:${X * 100}%;top:${Y * 100}%;width:${Math.min(1 - X, w + .024) * 100}%;height:${Math.min(1 - Y, h + .016) * 100}%" aria-label="${esc(a.p + ' ' + a.c)}" title="${esc(a.w ? 'Revisar: ' + a.w : a.p + ' ' + a.c)}"></button>`;
     }).join('')}</div></figure>`;
   }).join('') || '<p style="padding:40px 0">No hay páginas con ese filtro.</p>';
   marks(); drawPn();
@@ -316,6 +324,45 @@ function drawMe() {
     (RX && pend ? sending ? ' Guardando…' : ' Falta enviar lo último: se intentará otra vez sola.' : '');
 }
 
+/* ---------- Tallas del SIR ---------- */
+let sir = mem.get('sir', null);
+const badSir = a => Sir.check(sir, a).some(Sir.bad), week = () => sir && sir.week ? 'semana ' + sir.week.slice(-2) : 'cargado';
+function drawSirBtn() { $('bSir').textContent = sir ? `SIR ${week()}` : 'Cargar SIR'; $('oSir').hidden = $('oSir').disabled = !sir; if (!sir && $('solo').value === 'sir') $('solo').value = ''; }
+function drawSir(a) {
+  const l = Sir.check(sir, a), box = $('nZ'); box.hidden = !a || !!sir && !l.length; if (box.hidden) return;
+  if (!sir) { box.innerHTML = '<button type="button" data-z="load">Cargar SIR para comparar las tallas</button>'; return; }
+  const T = { ok: '✓ Las tallas coinciden', dif: 'Las tallas no coinciden', falta: 'El catálogo no trae la talla', cero: `Ninguna talla tiene ${Sir.MIN} pares o más`, no: 'No está en el SIR, canal CAT', na: 'Este artículo no usa la matriz de tallas' };
+  box.innerHTML = l.map(r => `<div class="z ${r.st === 'ok' ? 'si' : Sir.bad(r) ? 'no' : ''}"><strong>${T[r.st]}</strong>${l.length > 1 ? ` <span>${esc(r.c)}</span>` : ''}
+    ${r.st === 'na' ? '' : `<p>Catálogo: <b>${esc(r.cat || 'sin dato')}</b>. SIR: <b>${esc(r.sir || (r.st === 'no' ? r.other ? 'solo en otros canales' : 'sin dato' : 'sin tallas'))}</b>.${r.gap && r.gap.length ? ` En medio falta stock de ${r.gap.join(', ')}.` : ''}</p>`}
+    ${r.sizes ? `<div class="zs" role="table" aria-label="Pares por talla">${r.sizes.map(([s, q]) => `<span role="row" class="${q >= Sir.MIN ? '' : 'off'}"><b role="rowheader">${s}</b><i role="cell">${q}</i></span>`).join('')}</div>` : ''}</div>`).join('') +
+    `<p class="zn">Pares por talla del SIR ${week()}, canal CAT. Una talla cuenta con ${Sir.MIN} pares o más.</p>` + (l.some(Sir.bad) ? '<button type="button" data-z="note">Anotar en la observación</button>' : '');
+}
+$('nZ').onclick = e => {
+  const z = e.target.closest('button')?.dataset.z; if (z === 'load') return openSir(); if (z !== 'note' || !cur) return;
+  const l = Sir.check(sir, cur.a).filter(Sir.bad), many = cur.code.includes('/'), add = (i, s) => { if (s && !$(i).value.includes(s)) $(i).value = [$(i).value.trim(), s].filter(Boolean).join('\n'); };
+  add('nX', l.map(r => (many ? r.c + ': ' : '') + (r.st === 'dif' ? `el catálogo dice tallas ${r.cat} y el SIR ${r.sir}` : r.st === 'falta' ? `falta la talla, el SIR dice ${r.sir}` : 'en el SIR no hay tallas con stock suficiente')).join('\n'));
+  add('nF', l.filter(r => r.sir).map(r => (many ? r.c + ': ' : '') + `${r.cat ? 'cambiar a' : 'poner'} tallas ${r.sir} EUR`).join('\n'));
+  $('fNote').querySelector('[name=tip][value=Tallas]').checked = true; $('nX').focus();
+};
+function openSir() { $('zF').value = ''; $('zD').hidden = !sir; sumSir(); $('dSir').showModal(); }
+function sumSir() {
+  if (!sir) return $('zM').textContent = '';
+  const n = { ok: 0, bad: 0, no: 0 }; pages.forEach(p => p.i.forEach(a => { const l = Sir.check(sir, a); if (l.some(Sir.bad)) n.bad++; else if (l.some(r => r.st === 'no')) n.no++; else if (l.some(r => r.st === 'ok')) n.ok++; }));
+  $('zM').textContent = `SIR ${week()} (${sir.name}). En este catálogo: ${n.ok} artículos coinciden, ${n.bad} no coinciden y ${n.no} no están en el SIR. Para verlos, elige “Tallas distintas al SIR” en la lista de páginas.`;
+}
+function setSir(d) { sir = d; d ? mem.set('sir', d) : localStorage.removeItem('sir'); drawSirBtn(); if (cat && pages.length && tab === 'cat') drawPages(); if ($('dNote').open && cur) drawSir(cur.a); }
+$('bSir').onclick = openSir; $('dSir').oncancel = e => { if (busy) e.preventDefault(); };
+$('zD').onclick = () => { if (busy) return; setSir(null); $('zD').hidden = true; sumSir(); toast('SIR quitado de este equipo'); };
+$('fSir').onsubmit = async e => {
+  e.preventDefault(); if (busy) return; const f = $('zF').files[0];
+  if (!f) return $('zM').textContent = 'Elige el Excel del SIR.';
+  busy = true; $('zS').disabled = true; $('zM').textContent = 'Leyendo el SIR… puede tardar unos segundos.';
+  try { const d = await Sir.read(await f.arrayBuffer()); setSir({ ...d, name: f.name, at: Date.now() }); $('zD').hidden = false; sumSir(); toast('SIR cargado'); }
+  catch (x) { $('zM').textContent = { columnas: 'Ese Excel no parece un SIR: no encontré las columnas PK_CANAL, ARTICULO y TAM1 a TAM9.', canal: 'El SIR no tiene artículos del canal CAT.', red: 'No se pudo preparar la lectura. Revisa tu conexión e intenta otra vez.' }[x && x.sir] || 'No se pudo leer el archivo. Ciérralo en Excel e intenta otra vez.'; }
+  busy = false; $('zS').disabled = false;
+};
+drawSirBtn();
+
 /* ---------- Observación ---------- */
 function openNote(n, a, edit) {
   cur = { n, code: a ? a.c : '', a: a || null, edit: edit ? edit.id : null };
@@ -323,7 +370,7 @@ function openNote(n, a, edit) {
   $('nD').hidden = !a;
   if (a) $('nD').innerHTML = [['Código', a.c], ['Color', a.k], ['Tallas', a.t], ['Precio', a.b], ['Página', n], ['Categoría', (catOf(n) || {}).name]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'Sin dato')}</dd></div>`).join('');
   $('nW').hidden = !(a && a.w); $('nW').textContent = a && a.w ? 'Revisar: ' + a.w + '.' : '';
-  $('oDec').parentElement.hidden = false;
+  $('oDec').parentElement.hidden = false; drawSir(a);
   $('nE').hidden = true;
   $('fNote').querySelectorAll('[name=dec]').forEach(r => r.checked = r.value === (edit ? edit.dec || '' : ''));
   $('fNote').querySelectorAll('[name=tip]').forEach(r => r.checked = !!edit && (edit.tip || []).includes(r.value));
