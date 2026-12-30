@@ -43,40 +43,40 @@
  },
  {
   "id": "my9kzxgmv5uwut",
-  "name": "CATALOGO INICIO 27 REV 2",
+  "name": "CATALOGO INICIO 27 REV 2 29/12",
   "at": 1798601712218,
   "parts": 1,
   "total": 143,
   "cats": [
    {
+    "id": "c1",
     "name": "Dama",
     "from": 3,
-    "to": 60,
-    "id": "c1"
+    "to": 60
    },
    {
+    "id": "c2",
     "name": "Varón",
     "from": 61,
-    "to": 82,
-    "id": "c2"
+    "to": 82
    },
    {
+    "id": "c3",
     "name": "Deporte",
     "from": 83,
-    "to": 109,
-    "id": "c3"
+    "to": 109
    },
    {
+    "id": "c4",
     "name": "Niño y niña",
     "from": 110,
-    "to": 139,
-    "id": "c4"
+    "to": 139
    },
    {
+    "id": "c5",
     "name": "Accesorios",
     "from": 140,
-    "to": 143,
-    "id": "c5"
+    "to": 143
    }
   ],
   "files": 2,
