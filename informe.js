@@ -29,7 +29,7 @@
     d.text(`${notes.length} ${notes.length === 1 ? 'corrección' : 'correcciones'} en ${nums.length} ${nums.length === 1 ? 'página' : 'páginas'}. Generado el ${new Date().toLocaleDateString('es')}.`, M + 4, y); y += 7;
     font(10.5, MUTE); d.text('El número de cada recuadro rojo corresponde a la corrección escrita al lado. La casilla sirve para marcar lo ya corregido.', M + 4, y); y += 14;
     const cols = [M + 4, 80, 112, 144];
-    font(10, MUTE, true); ['Categoría', 'Correcciones', 'No entran', 'Páginas por corregir'].forEach((s, i) => d.text(s, cols[i], y));
+    font(10, MUTE, true); ['Categoría', 'Correcciones', 'Quitar', 'Páginas por corregir'].forEach((s, i) => d.text(s, cols[i], y));
     y += 3; d.setDrawColor(...INK); d.setLineWidth(.5); d.line(M + 4, y, W - M - 4, y); y += 7;
     const groups = cats.map(c => [c.name, c.id]); if (notes.some(o => !catOf(o.page))) groups.push(['Sin categoría', undefined]);
     for (const [nm, id] of groups) {
@@ -37,7 +37,7 @@
       font(11, TXT); const ps = d.splitTextToSize([...new Set(l.map(o => o.page))].sort((a, b) => a - b).join(', ') || 'Ninguna', W - M - 4 - cols[3]);
       if (y + ps.length * 5 > BOT) { d.addPage(); y = 20; }
       font(11, TXT, true); d.text(d.splitTextToSize(t(nm), 62)[0] || '', cols[0], y);
-      font(11, TXT); d.text(String(l.length), cols[1], y); d.text(String(new Set(l.filter(o => o.dec === 'no').map(o => o.page + '|' + o.code)).size), cols[2], y);
+      font(11, TXT); d.text(String(l.length), cols[1], y); d.text(String(new Set(l.filter(o => o.dec === 'no' || (o.tip || []).includes('Quitar')).map(o => o.page + '|' + o.code)).size), cols[2], y);
       for (const s of ps) { if (y > BOT) { d.addPage(); y = 20; } d.text(s, cols[3], y); y += 5; }
       d.setDrawColor(...LINE); d.setLineWidth(.2); d.line(M + 4, y - 1, W - M - 4, y - 1); y += 5;
     }
@@ -89,7 +89,7 @@
           y += 1.2;
           if (o.dec === 'mal') put('Hay que mejorar cómo se ve', 11, RED, true);
           if (o.dec === 'no') put('No entra en el catálogo', 11, RED, true);
-          if ((o.tip || []).length) put('Error en: ' + o.tip.join(', '), 10.5, RED, true);
+          if ((o.tip || []).length) put('Corregir: ' + o.tip.join(', '), 10.5, RED, true);
           put(o.text, 10.5, TXT);
           if (o.fix) put('Solución: ' + o.fix, 10.5, OK, true);
           put('Observado por ' + o.who, 8.5, MUTE);

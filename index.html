@@ -183,8 +183,8 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="nH"><h2 id="nT"></h2><div class="row" id="nQ"><button type="button" id="nPr">Anterior</button><span id="nC"></span><button type="button" id="nNx">Siguiente</button></div></div>
   <div class="nG"><div class="nP" id="nP" hidden></div><div class="nA"><dl class="data" id="nD"></dl><p class="alert" id="nW" hidden></p><section id="nZ" aria-label="Tallas según el SIR" hidden></section>
   <div id="nOld"></div></div>
-  <div class="nB"><fieldset class="dz"><legend id="oDecT"></legend><div id="nV" hidden></div><div class="opt" id="oDec"></div></fieldset>
-  <fieldset><legend id="oTipT"></legend><div class="opt" id="oTip"></div></fieldset>
+  <div class="nB"><fieldset class="dz"><legend id="oDecT"></legend><div class="opt" id="oDec"></div></fieldset>
+  <fieldset><legend id="oTipT"></legend><div id="nV" hidden></div><div class="opt" id="oTip"></div></fieldset>
   <label>Observación<textarea id="nX" rows="4" maxlength="2000" placeholder="Por ejemplo: el precio está mal."></textarea></label>
   <label>¿Cómo se soluciona?<textarea id="nF" rows="2" maxlength="1000" placeholder="Por ejemplo: cambiar el precio a 379 Bs."></textarea></label>
   <p class="alert" id="nE" role="alert" hidden></p></div></div>
@@ -228,7 +228,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js?v=3"></script><script src="nube.js?v=5"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=2"></script><script src="foto.js?v=2"></script><script src="sir.js?v=2"></script>
+<script src="lector.js?v=3"></script><script src="nube.js?v=5"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=3"></script><script src="foto.js?v=2"></script><script src="sir.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -240,7 +240,7 @@ const own = k => ses && PROPIO.test(k) ? `u:${ses.u}:${k}` : k;
 const mem = { get(k, d) { try { return JSON.parse(localStorage.getItem(own(k))) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(own(k), JSON.stringify(v)) } catch {} } };
 ses = mem.get('sesion', null);
 const DEC = { si: 'Se queda', ref: 'Se refuerza', no: 'No se queda', bien: 'Se ve bien', mal: 'Hay que mejorar' }, DEC0 = { 'Sí entra': 'si', 'No entra': 'no' };
-const TIP = ['Precio', 'Código', 'Tallas', 'Nombre', 'Otro'], TIPM = ['Foto equivocada', 'Proyecto', 'Código', 'Color', 'Foto', 'Fondo', 'Luz', 'Tamaño', 'Ubicación', 'Textos', 'Otro'], TIPS = [...new Set([...TIP, ...TIPM])];
+const TIP = ['Quitar', 'Reponer', 'Cambiar talla', 'Código erróneo', 'Proyecto erróneo', 'Precio'], TIP0 = ['Tallas', 'Nombre'], TIPM = ['Foto equivocada', 'Proyecto', 'Código', 'Color', 'Foto', 'Fondo', 'Luz', 'Tamaño', 'Ubicación', 'Textos', 'Otro'], TIPS = [...new Set([...TIP, ...TIP0, ...TIPM])];
 // Merchandising revisa solo la estética: es todo usuario cuyo nombre empieza con “Merch”.
 const isM = u => /^merch/i.test(String(u || '').trim()), merch = !!ses && isM(ses.u);
 let db, user, assets, downloads, uid = null, owner = false, write = true;
@@ -249,9 +249,11 @@ const RX = self.RECIBE || ''; let lastRx = 0;
 let byU = '';
 let filter = '', tab = 'cat', cur = null, busy = false, seen = null, firstLoad = true;
 
-function drawForm(m, had = []) {
-  $('oDecT').textContent = m ? '¿La foto corresponde y se ve bien?' : '¿Se queda en el catálogo?'; $('oTipT').textContent = m ? '¿Qué hay que mejorar?' : '¿Dónde está el error?';
-  $('nX').placeholder = m ? 'Por ejemplo: la foto no es de este código, o se ve oscura.' : 'Por ejemplo: el precio está mal.'; $('nF').placeholder = m ? 'Por ejemplo: poner la foto correcta, o una con más luz.' : 'Por ejemplo: cambiar el precio a 379 Bs.';
+// El planner marca solo qué hacer. La decisión de antes (se queda, se refuerza…) se muestra únicamente al editar una nota que ya la tenía.
+function drawForm(m, had = [], dec = '', many = '') {
+  $('oDec').parentElement.hidden = !m && !dec; $('oTip').parentElement.classList.toggle('dz', !m);
+  $('oDecT').textContent = m ? '¿La foto corresponde y se ve bien?' : 'Decisión anterior'; $('oTipT').textContent = m ? '¿Qué hay que mejorar?' : '¿Qué hay que hacer?';
+  $('nX').placeholder = m ? 'Por ejemplo: la foto no es de este código, o se ve oscura.' : many ? `Si es para un solo código, escríbelo primero. Por ejemplo: ${many}: falta la talla 35.` : 'Por ejemplo: el precio está mal.'; $('nF').placeholder = m ? 'Por ejemplo: poner la foto correcta, o una con más luz.' : 'Por ejemplo: cambiar el precio a 379 Bs.';
   $('oDec').innerHTML = [['', 'Sin decidir'], ...Object.entries(DEC).filter(([k]) => m === ['bien', 'mal'].includes(k))].map(([v, t]) => `<label><input type="radio" name="dec" value="${v}"><span>${t}</span></label>`).join('');
   $('oTip').innerHTML = [...new Set([...(m ? TIPM : TIP), ...had])].map(t => `<label><input type="checkbox" name="tip" value="${t}"><span>${t}</span></label>`).join('');
 }
@@ -344,13 +346,13 @@ function drawMe() {
 }
 
 /* ---------- Tallas del SIR ---------- */
-let sir = merch ? null : mem.get('sir', null), auto = {}, mode = merch; $('bSir').hidden = merch;
+let sir = merch ? null : mem.get('sir', null), mode = merch; $('bSir').hidden = merch;
 const badSir = a => Sir.check(sir, a).some(Sir.bad), week = () => sir && sir.week ? 'semana ' + sir.week.slice(-2) : 'cargado';
 const num = n => Number(n || 0).toLocaleString('es-BO'), plural = l => (l.length > 1 ? 'las tallas ' : 'la talla ') + l.join(', ').replace(/, (\d+)$/, ' y $1');
 function drawSirBtn() { $('bSir').textContent = sir ? `SIR ${week()}` : 'Cargar SIR'; $('oSir').hidden = $('oSir').disabled = !sir; $('oRet').hidden = $('oRet').disabled = !sir || !sir.r; if ($('solo').selectedOptions[0]?.disabled) $('solo').value = ''; }
 function drawSir(a) {
   const l = Sir.check(sir, a), box = $('nZ'); box.hidden = !a || mode || !!sir && !l.length; if (box.hidden) return;
-  if (!sir) { box.innerHTML = '<p class="zn">Carga el SIR de la semana para ver aquí el stock de CAT y RET por talla y decidir si el artículo se queda o se refuerza.</p><button type="button" class="main" data-z="load">Cargar SIR</button>'; return; }
+  if (!sir) { box.innerHTML = '<p class="zn">Carga el SIR de la semana para ver aquí el stock de CAT y RET por talla.</p><button type="button" class="main" data-z="load">Cargar SIR</button>'; return; }
   const T = { ok: '✓ Las tallas coinciden', dif: 'Las tallas no coinciden', falta: 'El catálogo no trae la talla', cero: `En CAT ninguna talla tiene ${Sir.MIN} pares o más`, no: 'No está en el SIR, canal CAT', na: 'Este artículo no usa la matriz de tallas' };
   box.innerHTML = l.map((r, i) => {
     const s = r.sizes || [], sum = k => s.reduce((n, x) => n + Math.max(0, x[k]), 0), cls = x => r.miss.includes(x[0]) ? ' miss' : x[1] < Sir.MIN ? ' off' : '';
@@ -360,35 +362,18 @@ function drawSir(a) {
       <tr><th scope="row">CAT</th>${s.map(x => `<td class="${cls(x)}">${num(x[1])}</td>`).join('')}<td><b>${num(sum(1))}</b></td></tr>
       ${sir.r ? `<tr><th scope="row">RET</th>${s.map(x => `<td class="${r.can.includes(x[0]) ? ' can' : x[2] < Sir.MIN ? ' off' : ''}">${num(x[2])}</td>`).join('')}<td><b>${num(sum(2))}</b></td></tr>` : ''}</tbody></table></div>` : ''}
     ${r.miss && r.miss.length ? `<p>En CAT falta${r.miss.length > 1 ? 'n' : ''} ${plural(r.miss)}. ${!sir.r ? '' : r.can.length ? `<b class="zg">Se puede reponer ${plural(r.can)} desde RET.</b>` : 'RET tampoco tiene.'}</p>` : ''}
-    ${r.where ? `<p class="zn">RET: ${num(r.where[0])} pares en tiendas, ${num(r.where[1])} en almacén y ${num(r.where[2])} en camino.</p>` : ''}
-    ${Sir.bad(r) || r.can && r.can.length ? `<div class="row">${r.sir && r.cat !== r.sir ? `<button type="button" data-z="cam" data-i="${i}" aria-pressed="false">${r.cat ? 'Cambiar a' : 'Poner'} ${r.sir}</button>` : ''}${r.can.length ? `<button type="button" data-z="rep" data-i="${i}" aria-pressed="false">Reponer ${r.can.join(', ')} desde RET</button>` : ''}${r.st === 'cero' ? `<button type="button" data-z="sin" data-i="${i}" aria-pressed="false">Anotar sin stock</button>` : ''}</div>` : ''}</div>`;
+    ${r.where ? `<p class="zn">RET: ${num(r.where[0])} pares en tiendas, ${num(r.where[1])} en almacén y ${num(r.where[2])} en camino.</p>` : ''}</div>`;
   }).join('') + `<p class="zn">Pares del SIR ${week()}. Una talla cuenta con ${Sir.MIN} pares o más. RET no incluye CAT.</p>` + (sir.r ? '' : '<button type="button" data-z="load">Vuelve a cargar el SIR para ver también RET</button>');
 }
-// Resumen para decidir: cada código lleva su propio stock, sin sumarlo con los demás. La decisión la marca la persona.
+// Resumen para decidir: cada código lleva su propio stock, sin sumarlo con los demás. Qué hacer lo marca la persona.
 function drawWhy(a) {
   const l = mode ? [] : Sir.check(sir, a).filter(r => r.st !== 'na'), b = $('nV'), many = String(a && a.c || '').includes('/'); b.hidden = !l.length;
   b.innerHTML = l.map(r => {
-    const sum = k => r.sizes.reduce((m, x) => m + Math.max(0, x[k]), 0), { can, miss } = r, no = sir.r ? ' y RET no tiene para reponer' : '';
-    const t = can.length ? `Se puede${can.length > 1 ? 'n' : ''} reforzar ${plural(can)}: ${can.length > 1 ? 'faltan' : 'falta'} en CAT y RET tiene.${miss.length > can.length ? ' Otras tallas faltan en los dos.' : ''}` :
-      r.st === 'no' || r.st === 'cero' ? `CAT no tiene stock suficiente${no}.` : miss.length ? `En CAT ${miss.length > 1 ? 'faltan' : 'falta'} ${plural(miss)}${no}.` :
-      !r.cat ? 'El catálogo no trae la talla: compara con la tabla del SIR.' : 'CAT tiene todas las tallas del catálogo.';
-    return `<div class="vc">${many ? `<p class="vh"><b>${esc(r.c)}</b>${r.cat ? `<span>Tallas ${esc(r.cat)}</span>` : ''}</p>` : ''}<div class="vt"><div><span>Stock CAT</span><b>${num(sum(1))}</b></div><div><span>Stock RET</span><b>${sir.r ? num(sum(2)) : '–'}</b></div></div><p><strong>${t}</strong></p></div>`;
+    const sum = k => r.sizes.reduce((m, x) => m + Math.max(0, x[k]), 0);
+    return `<div class="vc">${many ? `<p class="vh"><b>${esc(r.c)}</b>${r.cat ? `<span>Tallas ${esc(r.cat)}</span>` : ''}</p>` : ''}<div class="vt"><div><span>Stock CAT</span><b>${num(sum(1))}</b></div><div><span>Stock RET</span><b>${sir.r ? num(sum(2)) : '–'}</b></div></div></div>`;
   }).join('');
 }
-// Cada botón escribe la observación y la solución de ese código; si eliges otro botón, reemplaza lo anterior.
-$('nZ').onclick = e => {
-  const b = e.target.closest('button'), z = b?.dataset.z; if (z === 'load') return openSir(); if (!z || !cur) return;
-  const l = Sir.check(sir, cur.a), r = l[b.dataset.i], pre = l.length > 1 ? r.c + ': ' : '', on = b.getAttribute('aria-pressed') !== 'true';
-  const set = (id, was, now) => { const t = $(id).value.split('\n').filter(x => x.trim() && x !== was); if (now) t.push(now); $(id).value = t.join('\n'); }, was = auto[r.c] || {};
-  const now = !on ? {} : z === 'cam' ? { x: pre + (r.cat ? `el catálogo dice tallas ${r.cat} y el SIR ${r.sir}` : `falta la talla, el SIR dice ${r.sir}`), f: pre + `${r.cat ? 'cambiar a' : 'poner'} tallas ${r.sir} EUR` } :
-    z === 'rep' ? { x: pre + `en CAT falta stock de ${plural(r.miss)}`, f: pre + `reponer ${plural(r.can)} desde RET` } : { x: pre + 'en CAT no hay tallas con stock suficiente', f: '' };
-  set('nX', was.x, now.x); set('nF', was.f, now.f); auto[r.c] = now;
-  b.closest('.row').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', on && x === b));
-  if (on) $('fNote').querySelector('[name=tip][value=Tallas]').checked = true;
-  // Reponer desde RET es reforzar: se marca sola si todavía no se decidió, y se quita si se arrepiente.
-  const d = v => $('fNote').querySelector(`[name=dec][value="${v}"]`), rep = !!$('nZ').querySelector('[data-z=rep][aria-pressed=true]');
-  if (rep && d('').checked) { d('ref').checked = true; auto.ref = true; } else if (!rep && auto.ref) { if (d('ref').checked) d('').checked = true; auto.ref = false; }
-};
+$('nZ').onclick = e => { if (e.target.closest('[data-z=load]')) openSir(); };
 function openSir() { $('zF').value = ''; $('zD').hidden = !sir; sumSir(); $('dSir').showModal(); }
 function sumSir() {
   if (!sir) return $('zM').textContent = '';
@@ -396,7 +381,7 @@ function sumSir() {
   $('zM').textContent = `SIR ${week()} (${sir.name}). En este catálogo: ${n.ok} artículos coinciden, ${n.bad} no coinciden y ${n.no} no están en CAT. ${sir.r ? `En ${n.can} se puede reponer alguna talla desde RET. ` : 'Cárgalo otra vez para ver también RET. '}Para verlos, elige “Tallas distintas al SIR” o “Se puede reponer de RET” en la lista de páginas.`;
 }
 const canSir = a => Sir.check(sir, a).some(r => r.can && r.can.length);
-function setSir(d) { sir = d; d ? mem.set('sir', d) : localStorage.removeItem('sir'); drawSirBtn(); if (cat && pages.length && tab === 'cat') drawPages(); if ($('dNote').open && cur) { auto = {}; drawSir(cur.a); drawWhy(cur.a); } }
+function setSir(d) { sir = d; d ? mem.set('sir', d) : localStorage.removeItem('sir'); drawSirBtn(); if (cat && pages.length && tab === 'cat') drawPages(); if ($('dNote').open && cur) { drawSir(cur.a); drawWhy(cur.a); } }
 $('bSir').onclick = openSir; $('dSir').oncancel = e => { if (busy) e.preventDefault(); };
 $('zD').onclick = () => { if (busy) return; setSir(null); $('zD').hidden = true; sumSir(); toast('SIR quitado de este equipo'); };
 $('fSir').onsubmit = async e => {
@@ -451,12 +436,12 @@ $('phT').onclick = swap;
 /* ---------- Observación ---------- */
 function openNote(n, a, edit) {
   cur = { n, code: a ? a.c : '', a: a || null, edit: edit ? edit.id : null };
-  mode = edit ? isM(edit.who) : merch; drawForm(mode, edit && edit.tip || []); whole = false;
+  mode = edit ? isM(edit.who) : merch; drawForm(mode, edit && edit.tip || [], edit && edit.dec || '', a && a.c.includes('/') ? a.c.split('/')[0].trim() : ''); whole = false;
   $('nT').textContent = a ? a.p || a.c : pageName(n);
   $('nD').hidden = !a;
   if (a) $('nD').innerHTML = (mode ? [['Proyecto', a.p], ['Código', a.c], ['Color', a.k], ['Página', n]] : [['Código', a.c], ['Color', a.k], ['Tallas', a.t], ['Precio', a.b], ['Página', n], ['Categoría', (catOf(n) || {}).name]]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || 'Sin dato')}</dd></div>`).join('');
   $('nW').hidden = !(a && a.w); $('nW').textContent = a && a.w ? 'Revisar: ' + a.w + '.' : '';
-  $('oDec').parentElement.hidden = false; auto = {}; drawSir(a); drawWhy(a); drawThumb(n, a);
+  drawSir(a); drawWhy(a); drawThumb(n, a);
   $('nE').hidden = true;
   $('fNote').querySelectorAll('[name=dec]').forEach(r => r.checked = r.value === (edit ? edit.dec || '' : ''));
   $('fNote').querySelectorAll('[name=tip]').forEach(r => r.checked = !!edit && (edit.tip || []).includes(r.value));
@@ -469,6 +454,8 @@ const isMine = o => owner || o.local || (uid && o.by === uid);
 function drawOld() {
   $('nOld').innerHTML = all().filter(o => o.page === cur.n && (o.code || '') === cur.code && o.id !== cur.edit).map(o => `<div class="old"><strong>${esc(o.who)}</strong> <span style="color:var(--mute)">${when(o.at)}</span><p>${esc(line(o))}</p>${isMine(o) ? `<div class="row"><button type="button" data-ed="${esc(o.id)}">Editar</button><button type="button" data-rm="${esc(o.id)}">Borrar</button></div>` : ''}</div>`).join('');
 }
+// Quitar y Reponer cuentan también las notas de antes.
+const does = (o, t) => (o.tip || []).includes(t) || t === 'Quitar' && o.dec === 'no' || t === 'Reponer' && o.dec === 'ref';
 const isLook = o => o.dec === 'bien' || o.dec === 'mal';
 const line = o => [DEC[o.dec], (o.tip || []).join(', '), o.text, o.fix && 'Solución: ' + o.fix].filter(Boolean).join('. ');
 async function saveNote(o, id) {
@@ -521,7 +508,7 @@ function drawCon() {
   const us = [...new Set(all().map(o => o.who))].sort((a, b) => a.localeCompare(b));
   if (byU && !us.includes(byU)) byU = '';
   const ns = all(), dn = cat.cats.filter(c => doneBy(c.id)).length, s = sorted();
-  $('con').innerHTML = `${write ? `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. Se quedan: ${ns.filter(o => o.dec === 'si').length}. Se refuerzan: ${ns.filter(o => o.dec === 'ref').length}. No se quedan: ${ns.filter(o => o.dec === 'no').length}.${hasM() || ns.some(isLook) ? ` Se ven bien: ${ns.filter(o => o.dec === 'bien').length}. Hay que mejorar: ${ns.filter(o => o.dec === 'mal').length}.` : ''}</p>
+  $('con').innerHTML = `${write ? `<section><h2>${dn} de ${cat.cats.length} categorías terminadas</h2><p style="margin:8px 0 14px">${obsN(ns.length)}. ${TIP.map(t => [t, ns.filter(o => !isM(o.who) && does(o, t)).length]).filter(x => x[1]).map(([t, n]) => ` ${t}: ${n}.`).join('')}${hasM() || ns.some(isLook) ? ` Se ven bien: ${ns.filter(o => o.dec === 'bien').length}. Hay que mejorar: ${ns.filter(o => o.dec === 'mal').length}.` : ''}</p>
   ${cat.cats.map(c => { const r = doneBy(c.id), k = ns.filter(o => (catOf(o.page) || {}).id === c.id).length;
     return `<div class="cat"><strong>${esc(c.name)}</strong><span class="st ${r ? 'done' : ''}">${r ? `Terminada por ${esc(r.who)}, ${when(r.at)}` : k ? 'En revisión' : 'Sin empezar'}${hasM() ? `<br>Merchandising: ${esc(lookBy(c.id)) || 'falta terminar'}` : ''}</span><span>${k} obs.</span></div>`; }).join('')}</section>` : `<section><h2>Mis observaciones</h2><p style="margin:8px 0 0">${obsN(s.length)} en ${esc((cat.cats.find(c => c.id === filter) || { name: 'todo el catálogo' }).name)}.</p></section>`}
   <section><div class="row" style="margin-bottom:12px">${owner ? `<button class="main" id="cP"${toFix(s).length ? '' : ' disabled'}>PDF para el editor</button>` : ''}<button class="${owner ? '' : 'main'}" id="cX"${s.length ? '' : ' disabled'}>Descargar Excel</button>${write ? `<button id="cW"${s.length ? '' : ' disabled'}>Enviar por WhatsApp</button>` : ''}${owner && RX ? '<button id="cU">Actualizar</button>' : ''}${owner ? '<button id="cI">Agregar recibidas</button>' : ''}</div>${owner && RX ? `<p style="margin:0 0 12px">Las observaciones llegan solas a medida que cada persona las escribe.${lastRx ? ' Última comprobación: ' + when(lastRx) + '.' : ''}</p>` : ''}
@@ -584,10 +571,10 @@ function merge(r, k, a) {
   return [...m].flatMap(([s, cs]) => cs.length >= n ? [s] : cs.map(c => c + ': ' + s)).join('\n');
 }
 function book(l, info) {
-  const wb = XLSX.utils.book_new(), names = new Set();
+  const wb = XLSX.utils.book_new(), names = new Set(), old = l.some(o => o.dec && !isLook(o));
   const add = (n, l) => {
-    const ws = XLSX.utils.json_to_sheet(l.flatMap(split).map(o => ({ 'Código': o.code || 'Toda la página', 'Categoría': catName(o), 'Error': (o.tip || []).join(', '), 'Observación': o.text || '', 'Cómo solucionarlo': o.fix || '', '¿Se queda?': isLook(o) ? '' : DEC[o.dec] || '', '¿Se ve bien?': isLook(o) ? DEC[o.dec] : '', 'Página': o.page, 'Proyecto': o.name, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, 'Encargada': o.who, 'Fecha': when(o.at), ...(info ? {} : { 'Corregido': o.applied ? 'Sí' : 'No' }), 'Ref': o.id })));
-    ws['!cols'] = [26, 14, 18, 50, 44, 13, 17, 8, 18, 16, 26, 11, 18, 14, 12, 18].map(wch => ({ wch }));
+    const ws = XLSX.utils.json_to_sheet(l.flatMap(split).map(o => ({ 'Código': o.code || 'Toda la página', 'Categoría': catName(o), 'Qué corregir': (o.tip || []).join(', '), 'Observación': o.text || '', 'Cómo solucionarlo': o.fix || '', ...(old ? { '¿Se queda?': isLook(o) ? '' : DEC[o.dec] || '' } : {}), '¿Se ve bien?': isLook(o) ? DEC[o.dec] : '', 'Página': o.page, 'Proyecto': o.name, 'Color': o.color, 'Tallas': o.sizes, 'Precio': o.price, 'Encargada': o.who, 'Fecha': when(o.at), ...(info ? {} : { 'Corregido': o.applied ? 'Sí' : 'No' }), 'Ref': o.id })));
+    ws['!cols'] = [26, 14, 24, 50, 44, ...(old ? [13] : []), 17, 8, 18, 16, 26, 11, 18, 14, 12, 18].map(wch => ({ wch }));
     if (ws['!ref']) ws['!autofilter'] = { ref: ws['!ref'] };
     let k = n.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28), i = 2; while (names.has(k)) k = k.slice(0, 26) + i++; names.add(k);
     XLSX.utils.book_append_sheet(wb, ws, k);
@@ -617,7 +604,7 @@ async function excel(b, whole) {
   b.disabled = false;
 }
 // PDF para quien edita: solo lo que falta corregir.
-const toFix = l => l.filter(o => !o.applied && (o.dec === 'no' || o.dec === 'mal' || (o.tip || []).length || o.text || o.fix));
+const toFix = l => l.filter(o => !o.applied && (o.dec === 'no' || o.dec === 'mal' || (o.tip || []).some(t => t !== 'Reponer') || o.text || o.fix));
 async function pdf(b, whole) {
   const f = filter, w = byU, c = cat; let l;
   if (whole) filter = byU = '';
@@ -662,7 +649,7 @@ $('fIn').onsubmit = async e => {
         if (!at) { lost.push(whole ? 'página ' + was : code); continue; }
         const p = at.page, a = at.a; if (p !== was) moved++;
         const ref = String(r.Ref).replace(/[^a-z0-9]/gi, '').slice(0, 40), id = ref ? (other ? cat.id + ref : ref) : newId();
-        const old = notes.find(o => o.id === id), t = String(r.Error).split(',').map(s => s.trim());
+        const old = notes.find(o => o.id === id), t = String(r['Qué corregir'] ?? r.Error ?? '').split(',').map(s => s.trim());
         await db.doc('notes/' + id).set({ cid: cat.id, page: p, code: a.c || '', name: a.p || '', color: a.k || '', sizes: a.t || '', price: a.b || '', dec: Object.keys(DEC).find(k => DEC[k] === (r['¿Se queda?'] || r['¿Se ve bien?'])) || DEC0[r['¿Entra?']] || '', tip: TIPS.filter(x => t.includes(x)), text: merge(r, 'Observación', a).slice(0, 2000), fix: merge(r, 'Cómo solucionarlo', a).slice(0, 1000), who: String(r.Encargada || info.encargada || 'Sin nombre').slice(0, 60), by: null, at: +info.fecha || Date.now(), applied: old ? !!old.applied : false });
         n++;
       }
