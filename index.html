@@ -228,7 +228,7 @@ progress{width:100%;height:14px;accent-color:var(--act)}
   <div class="end"><button type="button" data-x>Cerrar</button><button class="main">Agregar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="lector.js?v=3"></script><script src="nube.js?v=4"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=2"></script><script src="foto.js?v=2"></script><script src="sir.js?v=2"></script>
+<script src="lector.js?v=3"></script><script src="nube.js?v=5"></script><script src="conexion.js?v=2"></script><script src="informe.js?v=2"></script><script src="foto.js?v=2"></script><script src="sir.js?v=2"></script>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -1002,7 +1002,7 @@ const steps = c => { const i = info[c.id]; return `<div class="steps">${c.cats.m
 const adminMenu = () => `<h2>Hola, ${esc(ses.u)}</h2><section><h3>Avance de la revisión</h3>${cats.map(c => `<div class="card"><strong>${esc(c.name)}</strong>${steps(c)}<span>${prog(c)}</span>
   <div class="row"><button class="main" data-con="${esc(c.id)}">Ver observaciones</button><button data-pdf="${esc(c.id)}">PDF para el editor</button></div></div>`).join('')}</section>
   <section><h3>Administrar</h3><div class="tiles">
-  <button class="tile" data-new><strong>Cargar catálogo nuevo</strong><span>Elige el PDF. Al terminar verás qué archivos subir a GitHub.</span></button>
+  <button class="tile" data-new><strong>Cargar catálogo nuevo</strong><span>Elige el PDF. Al terminar se publica solo y tus compañeros ya pueden revisarlo.</span></button>
   ${tile('users', 'Usuarios', 'Crear planners y usuarios de Merchandising, cambiar contraseñas o eliminar usuarios.')}</div></section>`;
 const adminCats = () => `<h2>Catálogos</h2><div><button data-new>Cargar catálogo nuevo</button></div><section>${cats.map(c => {
   const i = info[c.id];
