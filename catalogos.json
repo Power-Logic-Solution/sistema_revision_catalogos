@@ -40,5 +40,46 @@
     "to": 146
    }
   ]
+ },
+ {
+  "id": "my9kzxgmv5uwut",
+  "name": "CATALOGO INICIO 27 REV 2",
+  "at": 1798601712218,
+  "parts": 1,
+  "total": 143,
+  "cats": [
+   {
+    "name": "Dama",
+    "from": 3,
+    "to": 60,
+    "id": "c1"
+   },
+   {
+    "name": "Varón",
+    "from": 61,
+    "to": 82,
+    "id": "c2"
+   },
+   {
+    "name": "Deporte",
+    "from": 83,
+    "to": 109,
+    "id": "c3"
+   },
+   {
+    "name": "Niño y niña",
+    "from": 110,
+    "to": 139,
+    "id": "c4"
+   },
+   {
+    "name": "Accesorios",
+    "from": 140,
+    "to": 143,
+    "id": "c5"
+   }
+  ],
+  "files": 2,
+  "size": 14944247
  }
 ]
