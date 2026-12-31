@@ -91,7 +91,7 @@
           if (o.dec === 'no') put('No entra en el catálogo', 11, RED, true);
           if ((o.tip || []).length) put('Corregir: ' + o.tip.join(', '), 10.5, RED, true);
           put(o.text, 10.5, TXT);
-          if (o.fix) put('Solución: ' + o.fix, 10.5, OK, true);
+          if (o.fix) put('Cómo subsanar: ' + o.fix, 10.5, OK, true);
           put('Observado por ' + o.who, 8.5, MUTE);
         });
       });
