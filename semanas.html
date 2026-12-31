@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Semanas de stock</title>
+<style>
+:root{--ink:#17242e;--mut:#566673;--line:#d5dde3;--bg:#f3f6f8;--act:#005ea8;--bad:#b3261e;--badbg:#fbe4e1;--mid:#8a5300;--midbg:#fdeecb;--ok:#1c6b3a;--okbg:#dff2e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+main,header{max-width:1200px;margin:auto;padding:0 20px}header{padding-top:26px}h1{font-size:28px;margin:0 0 4px}#head{font-size:18px;margin:0 0 18px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:16px}label{font-size:14px;font-weight:600;display:grid;gap:4px}
+input,select,button,textarea{font:inherit;color:inherit;border:1px solid #9aa8b3;border-radius:6px;background:#fff;padding:8px 10px;min-height:42px}input[type=number]{width:110px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--act)}button.main{background:var(--act);color:#fff;border-color:var(--act)}button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #69aee6;outline-offset:1px}
+.wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:75vh}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#e7edf1;font-size:14px;z-index:1}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}th:first-child{z-index:2;background:#e7edf1}
+.d{min-width:210px;text-align:left}.d div{height:8px;border-radius:4px;background:#e7edf1;margin-top:4px}.d i{display:block;height:100%;border-radius:4px;background:var(--ok)}.bad i{background:var(--bad)}.mid i{background:#d08a14}
+.tag{padding:2px 8px;border-radius:5px;font-weight:600;font-size:14px}.bad .tag,td.z{background:var(--badbg);color:var(--bad)}.mid .tag{background:var(--midbg);color:var(--mid)}.ok .tag{background:var(--okbg);color:var(--ok)}
+tfoot td{font-weight:700;background:#f3f6f8!important}.mx td,.mx th{padding:6px 8px;font-size:14px}
+.note{color:var(--mut);font-size:14px;max-width:80ch}details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:18px 0}summary{cursor:pointer;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}textarea{width:100%;height:150px;font:13px Consolas,monospace}#msg{font-weight:600;margin:10px 0 0;white-space:pre-line}
+@media(max-width:700px){.two{grid-template-columns:1fr}h1{font-size:23px}}@media print{.bar,details{display:none}.wrap{max-height:none;overflow:visible}}
+</style></head><body>
+<header><h1>¿Para cuántas semanas alcanza el stock?</h1><p id="head"></p></header>
+<main>
+<div class="bar">
+<label>Empezar en la semana<input id="ini" type="number" min="1" max="53"></label>
+<label>Semanas que quiero cubrir<input id="cub" type="number" min="1" max="53"></label>
+<label>Grupo<select id="gru"></select></label>
+<label>Ordenar por<select id="ord"><option value="d">Lo que se acaba primero</option><option value="c">Categoría</option></select></label>
+<button id="v1" aria-pressed="true">Resumen</button><button id="v2" aria-pressed="false">Semana por semana</button>
+<button id="xls">Descargar para Excel</button>
+</div>
+<div class="wrap" id="out" tabindex="0" aria-label="Resultado"></div>
+<p class="note">Al stock de cada categoría se le resta la venta de cada semana del OTB, empezando por la semana elegida, hasta que ya no alcanza. No suma mercadería que llegue después. Si pasa de la semana 53, sigue con la semana 1 del mismo OTB.</p>
+<details><summary>Cambiar el stock o el OTB</summary>
+<p class="note">Copia la tabla en Excel y pégala aquí. Puedes cambiar solo una de las dos.</p>
+<div class="two"><label>Stock: grupo, categoría y total<textarea id="tS" spellcheck="false"></textarea></label>
+<label>OTB: grupo, categoría, semana y pares<textarea id="tO" spellcheck="false"></textarea></label></div>
+<button class="main" id="use">Calcular con estos datos</button> <button id="save">Guardar archivo para compartir</button>
+<p id="msg" role="status"></p></details>
+</main>
+<script type="application/json" id="data">{"ini":1,"cub":8,"stk":{"02":1119,"03":2790,"04":1390,"05":102,"06":785,"10":768,"11":5110,"13":1420,"14":4025,"15":4623,"22":459,"23":561,"24":1505,"25":1492,"26":2900,"27":2349,"30":2366,"31":2315,"32":363,"33":661,"40":89,"41":1381,"42":1167,"43":1810,"50":0,"51":182,"53":508,"54":56},"otb":{"02":{"g":"A MEN","w":[6,29,23,40,66,25,11,17,18,32,99,160,34,33,26,20,47,60,28,24,37,7,20,21,45,52,53,24,24,27,61,38,34,90,25,35,24,17,4,12,22,5,10,20,4,61,52,43,29,23,49,49,13]},"03":{"g":"A MEN","w":[4,20,22,23,27,20,33,48,53,73,141,181,57,27,38,65,86,79,53,42,51,49,46,49,62,83,83,67,45,35,47,63,89,143,57,53,57,54,99,73,37,176,11,62,58,145,132,61,33,26,50,77,30]},"04":{"g":"A MEN","w":[5,15,21,26,25,19,16,21,15,31,59,99,21,15,21,10,30,23,19,17,28,17,17,20,26,46,33,23,18,22,27,32,29,42,26,19,22,26,34,40,41,62,55,39,29,55,59,43,33,24,57,65,20]},"05":{"g":"A MEN","w":[1,3,5,6,6,4,3,5,4,7,13,22,5,3,5,3,7,5,4,4,6,4,4,5,6,11,5,3,3,3,4,5,4,6,4,3,3,4,5,6,6,10,8,6,4,8,9,7,5,3,9,10,3]},"06":{"g":"A MEN","w":[4,11,11,16,44,13,10,19,11,32,52,89,19,22,23,38,25,38,35,17,36,10,17,36,35,23,37,24,72,30,19,28,32,71,4,19,17,6,4,1,7,4,6,2,7,13,18,42,30,34,76,81,34]},"10":{"g":"B WOMAN","w":[3,32,32,29,33,26,17,25,25,44,60,47,29,30,30,22,19,25,32,85,70,55,23,20,16,14,15,21,18,23,23,56,37,69,25,11,21,48,42,123,65,47,34,37,58,66,20,71,30,78,122,72,17]},"11":{"g":"B WOMAN","w":[18,51,61,63,118,57,49,93,249,199,199,246,160,135,163,100,146,195,151,201,274,191,102,112,120,158,121,57,74,93,75,275,171,195,113,99,88,115,196,111,241,85,137,135,149,148,177,207,112,107,279,206,74]},"13":{"g":"B WOMAN","w":[7,36,34,34,46,21,19,23,23,43,88,90,64,40,47,55,50,55,43,82,63,51,26,30,19,20,7,9,16,17,18,52,49,57,22,23,18,35,47,81,41,29,38,37,40,66,67,39,21,69,134,55,21]},"14":{"g":"B WOMAN","w":[22,105,90,113,124,91,73,104,99,103,193,155,111,85,69,54,66,82,62,100,149,83,37,13,19,19,17,11,22,36,24,62,63,209,135,114,125,177,284,320,381,148,194,199,220,272,173,220,158,294,481,269,135]},"15":{"g":"B WOMAN","w":[23,90,79,109,101,64,48,117,198,315,246,332,209,201,212,275,333,289,221,351,404,377,253,392,392,437,311,390,537,285,125,176,204,303,93,104,83,80,73,57,120,47,88,108,88,286,251,277,139,95,218,222,85]},"20":{"g":"C KIDS","w":[0,2,1,3,2,4,2,10,3,3,2,3,2,4,5,1,1,2,2,1,2,1,2,4,1,5,1,3,2,1,2,2,3,5,6,4,3,7,4,7,6,8,5,3,2,7,8,11,8,6,10,18,3]},"21":{"g":"C KIDS","w":[1,4,2,5,5,7,4,14,6,6,3,5,3,6,10,3,2,5,4,2,3,3,4,6,3,9,1,3,2,1,2,1,3,5,5,4,3,6,3,6,5,7,5,3,2,6,7,9,7,5,9,16,2]},"22":{"g":"C KIDS","w":[1,12,5,15,14,23,12,48,17,17,9,17,11,20,29,8,7,14,13,5,9,9,11,19,8,26,5,11,8,4,8,7,10,20,21,15,11,25,14,24,23,29,21,12,9,26,27,40,30,23,36,69,9]},"23":{"g":"C KIDS","w":[2,16,7,20,20,32,17,65,24,24,13,24,15,28,40,11,9,19,18,7,13,12,15,26,11,36,5,12,9,4,9,8,11,22,24,16,12,27,15,26,25,32,23,13,9,29,30,45,33,25,40,76,10]},"24":{"g":"C KIDS","w":[5,9,17,37,72,39,27,40,25,43,26,47,36,45,55,30,27,32,21,13,28,14,10,11,14,15,27,6,22,10,12,33,42,70,39,18,20,27,50,83,31,49,44,13,43,70,43,103,77,64,121,206,23]},"25":{"g":"C KIDS","w":[4,15,8,12,51,40,28,59,34,42,41,59,51,53,82,35,25,33,17,26,30,8,17,14,24,33,45,17,13,17,19,23,19,53,16,14,20,50,28,22,31,46,38,17,28,24,19,80,78,65,108,204,27]},"26":{"g":"C KIDS","w":[9,17,16,71,129,57,30,54,43,54,34,74,42,80,119,35,31,47,33,17,26,23,19,7,11,28,82,36,45,33,47,26,42,53,27,12,15,54,28,40,35,47,61,34,54,51,75,165,125,105,210,404,51]},"27":{"g":"C KIDS","w":[10,24,15,24,102,53,30,46,40,86,38,75,58,96,140,38,57,61,42,36,59,37,36,95,75,105,133,66,53,60,58,55,68,83,42,72,67,123,55,57,48,77,49,54,50,184,94,81,60,56,119,160,22]},"30":{"g":"D SPORT","w":[6,28,33,51,82,94,58,60,69,94,120,226,78,67,76,46,72,104,86,97,110,64,85,88,112,82,98,59,62,55,70,100,99,142,55,118,101,122,64,68,42,159,68,66,82,209,174,79,53,50,97,194,51]},"31":{"g":"D SPORT","w":[11,27,59,84,79,180,102,122,78,129,69,105,65,58,62,74,105,103,109,238,279,186,110,99,128,109,97,57,67,72,74,86,192,307,77,154,138,132,100,118,166,50,83,71,122,252,196,125,62,62,96,143,43]},"32":{"g":"D SPORT","w":[2,6,7,11,18,21,13,13,16,21,27,50,17,15,17,10,16,23,19,22,24,14,19,19,25,18,18,11,11,10,13,18,18,26,10,21,18,22,12,12,8,29,12,12,15,38,32,15,10,9,18,36,9]},"33":{"g":"D SPORT","w":[7,28,23,39,27,21,13,31,60,87,78,87,44,42,37,46,31,48,53,64,63,29,24,37,52,64,47,36,24,29,25,44,31,38,24,70,43,54,15,46,17,82,7,31,30,125,59,30,15,17,28,36,7]},"40":{"g":"E SCHOOL","w":[12,78,95,154,225,70,27,17,46,7,7,6,1,3,6,1,4,4,8,12,5,7,3,4,2,4,1,4,19,39,40,12,4,14,6,1,1,1,4,3,2,3,1,1,1,1,1,0,1,0,1,1,0]},"41":{"g":"E SCHOOL","w":[20,134,164,265,389,120,47,29,85,12,14,12,3,5,10,1,6,7,14,22,9,12,5,7,4,7,2,7,32,66,67,22,7,27,10,2,3,2,6,4,4,5,2,2,1,2,2,1,2,1,2,1,1]},"42":{"g":"E SCHOOL","w":[46,309,378,613,895,277,108,67,197,29,32,27,6,11,23,3,14,17,33,51,20,27,11,18,9,16,5,18,80,164,167,55,17,65,25,7,7,6,16,11,10,11,5,4,3,5,4,2,4,2,5,3,2]},"43":{"g":"E SCHOOL","w":[11,74,90,145,213,66,26,16,47,7,8,7,1,3,5,1,3,4,8,12,5,7,3,4,2,4,3,10,47,97,98,32,10,39,15,4,4,4,9,6,6,7,3,3,2,3,3,2,2,1,3,2,2]},"44":{"g":"F OTHER","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"45":{"g":"F OTHER","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"46":{"g":"F OTHER","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"47":{"g":"F OTHER","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"48":{"g":"F OTHER","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"49":{"g":"G INDUSTRIAL","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"50":{"g":"H ACCESSORIES","w":[16,23,18,107,127,55,16,9,55,92,70,40,5,6,3,28,33,37,49,39,14,15,2,19,19,27,2,1,2,1,3,5,9,9,9,2,4,6,9,27,11,11,1,6,6,5,6,12,5,5,15,8,3]},"51":{"g":"H ACCESSORIES","w":[3,18,6,16,12,31,7,5,5,17,10,19,21,18,18,6,5,3,60,94,131,72,30,59,83,112,12,18,17,21,17,105,55,95,62,56,47,53,51,54,38,17,35,31,20,53,30,53,36,33,46,58,14]},"52":{"g":"H ACCESSORIES","w":[64,64,34,58,71,44,30,61,25,21,110,254,51,41,47,27,30,41,30,177,147,45,30,34,54,37,51,37,37,47,74,76,55,326,169,27,20,17,27,37,61,176,152,88,81,51,63,93,54,54,75,45,38]},"53":{"g":"H ACCESSORIES","w":[5,10,18,21,16,10,8,8,16,26,36,33,26,26,13,16,31,36,57,61,23,29,13,13,21,36,26,21,21,13,10,16,10,20,10,5,5,8,18,44,26,36,23,60,42,36,26,33,18,18,35,20,6]},"54":{"g":"H ACCESSORIES","w":[1,2,3,3,3,2,2,2,3,4,7,5,4,4,3,3,5,6,10,11,4,5,2,2,3,6,4,3,3,3,2,2,2,3,2,1,1,2,3,7,4,6,3,8,7,7,4,5,3,3,6,4,1]},"58":{"g":"H ACCESSORIES","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"63":{"g":"I CLOTHING","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"64":{"g":"I CLOTHING","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"65":{"g":"I CLOTHING","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"J":{"g":"J PROMOTION","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"K":{"g":"K COMP","w":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}</script>
+<script>
+const SRC = '<!doctype html>\n' + document.documentElement.outerHTML;
+const $ = id => document.getElementById(id), W = 53;
+let D = JSON.parse($('data').textContent), view = 1;
+const n0 = x => Math.round(x).toLocaleString('es-BO', { useGrouping: 'always' }), n1 = x => (Math.floor(x * 10 + 1e-9) / 10).toLocaleString('es-BO');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (v, d) => { v = Math.round(+v); return v >= 1 && v <= W ? v : d; };
+// Resta la venta semana a semana. dur = semanas completas + la parte de la última que alcanza.
+function calc(c, ini, cub) {
+  const s = D.stk[c] || 0, w = D.otb[c].w; let r = s, dur = 0, end = 0, need = 0; const left = [];
+  for (let i = 0; i < W; i++) {
+    const k = (ini - 1 + i) % W, b = w[k]; if (i < cub) need += b;
+    if (!end) { if (r + 1e-9 >= b) dur++; else { dur += r / b; end = k + 1; } }
+    r = Math.max(0, r - b); left.push(r);
+  }
+  if (!s) { dur = 0; end = ini; }
+  return { c, g: D.otb[c].g, s, dur, end, need, falta: Math.max(0, Math.ceil(need - s - 1e-6)), left, cls: dur >= cub ? 'ok' : dur >= cub / 2 ? 'mid' : 'bad' };
+}
+function rows() {
+  const ini = D.ini, cub = D.cub, g = $('gru').value;
+  const l = Object.keys(D.otb).filter(c => D.otb[c].w.some(x => x > 0) && (!g || D.otb[c].g === g)).map(c => calc(c, ini, cub));
+  return l.sort((a, b) => ($('ord').value === 'd' ? a.dur - b.dur : 0) || (a.c < b.c ? -1 : 1));
+}
+function draw() {
+  const l = rows(), N = D.cub, low = l.filter(r => r.dur < N);
+  $('head').textContent = low.length ? `Desde la semana ${D.ini}, ${low.length} de ${l.length} categorías no llegan a ${N} semanas. Faltan ${n0(l.reduce((a, r) => a + r.falta, 0))} pares para cubrirlas.` : `Desde la semana ${D.ini}, todas las categorías cubren ${N} semanas.`;
+  if (view === 1) $('out').innerHTML = `<table><thead><tr><th>Categoría</th><th>Stock</th><th class="d">Alcanza para</th><th>Se acaba en</th><th>Venta de ${N} semanas</th><th>Faltan para ${N} semanas</th></tr></thead><tbody>${l.map(r =>
+    `<tr class="${r.cls}"><td><b>${esc(r.c)}</b> ${esc(r.g)}</td><td>${n0(r.s)}</td><td class="d"><span class="tag">${!r.s ? 'Sin stock' : r.end ? n1(r.dur) + (n1(r.dur) === '1' ? ' semana' : ' semanas') : W + ' semanas o más'}</span><div><i style="width:${r.dur / W * 100}%"></i></div></td><td>${!r.s ? '—' : r.end ? 'Semana ' + r.end : 'No se acaba'}</td><td>${n0(r.need)}</td><td>${r.falta ? '<b>' + n0(r.falta) + '</b>' : '—'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${n0(l.reduce((a, r) => a + r.s, 0))}</td><td class="d"></td><td></td><td>${n0(l.reduce((a, r) => a + r.need, 0))}</td><td>${n0(l.reduce((a, r) => a + r.falta, 0))}</td></tr></tfoot></table>`;
+  else $('out').innerHTML = `<table class="mx"><thead><tr><th>Pares que quedan</th><th>Stock</th>${l[0] ? l[0].left.map((_, i) => `<th>S${(D.ini - 1 + i) % W + 1}</th>`).join('') : ''}</tr></thead><tbody>${l.map(r =>
+    `<tr><td><b>${esc(r.c)}</b> ${esc(r.g)}</td><td>${n0(r.s)}</td>${r.left.map(x => x < .5 ? '<td class="z">0</td>' : `<td>${n0(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function fill() {
+  $('ini').value = D.ini; $('cub').value = D.cub;
+  const v = $('gru').value, gs = [...new Set(Object.values(D.otb).filter(o => o.w.some(x => x > 0)).map(o => o.g))].sort();
+  $('gru').innerHTML = '<option value="">Todos</option>' + gs.map(g => `<option>${esc(g)}</option>`).join(''); $('gru').value = gs.includes(v) ? v : '';
+}
+// Números copiados de Excel: 1.25, 1,25, 1.234,5. En el stock (pares enteros) 1.119 es mil ciento diecinueve.
+function num(s, whole) {
+  s = s.trim().replace(/\s/g, ''); if (!/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return NaN;
+  if (whole && /^-?\d{1,3}([.,]\d{3})+$/.test(s)) return +s.replace(/[.,]/g, '');
+  const p = Math.max(s.lastIndexOf('.'), s.lastIndexOf(',')); return p < 0 ? +s : +(s.slice(0, p).replace(/[.,]/g, '') + '.' + s.slice(p + 1));
+}
+const cat = s => /^\d$/.test(s) ? '0' + s : s;
+function readO(t) {
+  const o = {}; let g = '', c = '';
+  for (const l of t.split(/\r?\n/)) {
+    const f = l.split('\t').map(x => x.trim()); if (f.length < 4) continue;
+    const s = +f[2]; if (!(Number.isInteger(s) && s >= 1 && s <= W)) continue;
+    g = f[0] || g; c = f[1] ? cat(f[1]) : c; if (!c) continue;
+    const p = f[3] ? num(f[3]) : 0; if (isNaN(p) || p < 0) throw Error(`No entiendo los pares de la categoría ${c}, semana ${s}: “${f[3]}”.`);
+    (o[c] = o[c] || { g, w: Array(W).fill(0) }).w[s - 1] += p;
+  }
+  if (!Object.keys(o).length) throw Error('No encontré el OTB. Debe tener 4 columnas: grupo, categoría, semana y pares.'); return o;
+}
+function readS(t) {
+  const o = {};
+  for (const l of t.split(/\r?\n/)) {
+    const f = l.split('\t').map(x => x.trim()); if (f.length < 3 || !/^\d{1,2}$/.test(f[1])) continue;
+    const v = f.slice(2).filter(Boolean).pop(), p = v ? num(v, true) : 0; if (isNaN(p)) throw Error(`No entiendo el stock de la categoría ${f[1]}: “${v}”.`);
+    o[cat(f[1])] = (o[cat(f[1])] || 0) + Math.max(0, p);
+  }
+  if (!Object.keys(o).length) throw Error('No encontré el stock. Debe tener grupo, categoría y total.'); return o;
+}
+function down(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+$('ini').onchange = e => { D.ini = clamp(e.target.value, D.ini); fill(); draw(); };
+$('cub').onchange = e => { D.cub = clamp(e.target.value, D.cub); fill(); draw(); };
+$('gru').onchange = $('ord').onchange = draw;
+$('v1').onclick = $('v2').onclick = e => { view = e.target.id === 'v1' ? 1 : 2; $('v1').setAttribute('aria-pressed', view === 1); $('v2').setAttribute('aria-pressed', view === 2); draw(); };
+$('use').onclick = () => {
+  try {
+    const s = $('tS').value.trim(), o = $('tO').value.trim(); if (!s && !o) throw Error('Pega primero el stock o el OTB.');
+    const S = s ? readS(s) : D.stk, O = o ? readO(o) : D.otb; D = { ...D, stk: S, otb: O }; fill(); draw();
+    const has = c => O[c] && O[c].w.some(x => x > 0), a = Object.keys(O).filter(c => has(c) && !(c in S)), b = Object.keys(S).filter(c => S[c] && !has(c));
+    $('msg').textContent = `Listo: ${n0(Object.values(S).reduce((x, y) => x + y, 0))} pares de stock.` + (a.length ? `\nNo vienen en el stock (cuentan como 0): ${a.join(', ')}.` : '') + (b.length ? `\nTienen stock pero no venta en el OTB (no se muestran): ${b.join(', ')}.` : '');
+  } catch (e) { $('msg').textContent = e.message; }
+};
+$('save').onclick = () => { const j = JSON.stringify(D).replace(/</g, '\\u003c'), m = '<script type="application/json" id="data">', i = SRC.indexOf(m) + m.length; down('Semanas de stock.html', SRC.slice(0, i) + j + SRC.slice(SRC.indexOf('</' + 'script>', i)) + (SRC.trimEnd().endsWith('</html>') ? '' : '</body></html>'), 'text/html'); $('msg').textContent = 'Archivo guardado en Descargas. Envíalo por WhatsApp o correo.'; };
+$('xls').onclick = () => {
+  const l = rows(), q = x => String(x).replace('.', ','), h = ['Grupo', 'Categoría', 'Stock', 'Semanas que alcanza', 'Se acaba en la semana', `Venta de ${D.cub} semanas`, `Faltan para ${D.cub} semanas`, ...(l[0] ? l[0].left.map((_, i) => 'Queda S' + ((D.ini - 1 + i) % W + 1)) : [])];
+  down('Semanas de stock.csv', '\ufeff' + [h, ...l.map(r => [r.g, r.c, q(r.s), r.end ? q(Math.floor(r.dur * 10 + 1e-9) / 10) : W + ' o más', r.end || 'No se acaba', Math.round(r.need), r.falta, ...r.left.map(Math.round)])].map(r => r.join(';')).join('\r\n'), 'text/csv');
+};
+fill(); draw();
+</script></body></html>
